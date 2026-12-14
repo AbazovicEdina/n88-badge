@@ -1,0 +1,19 @@
+# Normalise line endings in the repository; check out with LF everywhere
+* text=auto eol=lf
+
+# Windows scripts need CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.avi binary
+*.mp4 binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.so binary

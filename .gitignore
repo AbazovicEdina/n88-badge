@@ -1,0 +1,78 @@
+# ---------------------------------------------------------------------------
+# Build output and Gradle/Kotlin caches
+# ---------------------------------------------------------------------------
+.gradle/
+**/build/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+captures/
+*.hprof
+
+# Local SDK paths and machine-specific settings
+local.properties
+.idea/
+*.iml
+.vscode/
+.fleet/
+.claude/settings.local.json
+
+# ---------------------------------------------------------------------------
+# Release artifacts (published via GitHub Releases, never committed)
+# ---------------------------------------------------------------------------
+*.apk
+*.aab
+*.apks
+*.idsig
+output-metadata.json
+
+# ---------------------------------------------------------------------------
+# Signing material and secrets (must never enter the repository or history)
+# ---------------------------------------------------------------------------
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.der
+keystore.properties
+signing.properties
+release-signing/
+.env
+.env.*
+secrets/
+
+# ---------------------------------------------------------------------------
+# Private reference and diagnostic material (must stay outside this repo)
+# ---------------------------------------------------------------------------
+private-reference/
+private/
+Reference/
+reference/
+analysis-output/
+raw-logs/
+*.log
+*.pcap
+*.pcapng
+*.cfa
+*btsnoop*
+*btsnooz*
+*bugreport*
+dumpstate*
+ZRun_APKs/
+ZRun*.apk
+*.dex
+jadx-out/
+# Personal media used for manual hardware tests (synthetic fixtures live in test resources)
+private-media/
+test-media-private/
+
+# ---------------------------------------------------------------------------
+# OS / editor noise
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp

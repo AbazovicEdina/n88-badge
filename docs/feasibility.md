@@ -55,6 +55,32 @@ sharpening. **Decision: photos default to `q:v` 2, 4:2:0, no sharpening** (about
 roughly 240 photos in 3.7 MB). Full colour resolution (4:4:4) **stops the badge's player**
 (black screen, no further frames), so the app must stay with 4:2:0 and validate frames before upload.
 
+**Photo clips made on the phone (own test).** A prototype built photo clips entirely on the phone, without
+FFmpeg: the platform image decoder crops and scales each photo (move and zoom), Android's JPEG encoder
+writes the frame, and a small AVI writer of our own adds the container. Both clips played on the badge
+with the expected pictures, timing and quality:
+
+- **Container:** the writer reproduces the vendor/FFmpeg AVI layout byte for byte (checked against three
+  clips that had played on the badge).
+- **Quality:** Android JPEG quality 90 matches the chosen `q:v` 2 (SSIM 0.958 vs 0.957 against the
+  source, PSNR 39.1 vs 39.0 dB), at about 9 % larger frames (17.4 vs 15.9 KB mean). Quality 90 is the default.
+- **Speed:** cropping and encoding six large photos (up to 6400 px wide) took about 0.3 s on a current phone.
+- **Storage:** each photo is stored once. The clip runs at one frame per *g* seconds, where *g* is the
+  greatest common divisor of all display times (for example 10 s per photo gives one frame every 10 s).
+  Display times that share a large divisor (5, 10, 15, 30 s) therefore keep clips small.
+- **Safety:** every frame is checked (baseline, 4:2:0, 368 × 368, one scan) before it goes into a clip,
+  and metadata is removed.
+
+**Video clips made on the phone (own test).** The prototype also turns videos into clips on the phone:
+the platform decoder (hardware H.264 and HEVC, including 4K at 60 fps and HDR, which is tone-mapped to
+SDR) renders into an OpenGL texture, where the file's rotation, the crop and the zoom are applied before
+the frame is scaled to 368 × 368. Output frames are taken on a fixed time grid (nearest source frame),
+so any clip frame rate works, and several videos or parts of videos can follow each other in one clip.
+In an offline check every output frame of six test clips matched a reference built with FFmpeg.
+Converting seven short test clips took about 4 s. In a side-by-side test with the user's own video at a
+similar storage cost, 24 fps (lower JPEG quality) and 12 fps (higher quality) looked best; 24 fps suits
+fast motion, 12 fps is the general default, 8 fps (sharpest) is acceptable for calm scenes (user judgement).
+
 **Requirement: photo framing with zoom.** The vendor app lets the user move the crop but not zoom in or
 out (user observation). The app should offer moving **and** zooming the circular crop, with a preview
 of the round screen.

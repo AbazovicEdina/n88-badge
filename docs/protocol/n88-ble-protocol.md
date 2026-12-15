@@ -237,9 +237,10 @@ with its own steps 1 to 7 and a new name; all three were accepted and appear in 
 |---|---|
 | Container | AVI (RIFF), legacy `idx1` index |
 | Video | MJPEG (`MJPG`), baseline JPEG frames |
+| JPEG layout | the vendor frames are JFIF, quantisation table, Huffman tables, baseline frame header, one scan. Frames from Android's encoder (two quantisation tables, optimised Huffman tables) display correctly once their header segments are put into this order **[C, own test]**; their original order (Huffman tables after the frame header) was not tried. Frames without the JFIF segment also display **[C]** |
 | Chroma subsampling | **4:2:0 only [C, own test]:** a frame encoded with 4:4:4 (full colour resolution) was not shown; the screen stayed black and the clip did not advance any further. An app must encode 4:2:0 and should check every frame before upload |
 | Size | 368 × 368 (the screen is 360 × 360, round) |
-| Frame rate | the vendor app offers 8 / 12 / 16 / 24 fps; **1 fps and 0.2 fps (one frame per 5 s) also play correctly and loop [C, own test]** |
+| Frame rate | the vendor app offers 8 / 12 / 16 / 24 fps; **1 fps, 0.2 fps (one frame per 5 s) and 0.1 fps (one frame per 10 s) also play correctly and loop [C, own test]** |
 | Frame reuse | **not supported [C, own test]:** a clip whose `idx1` pointed 120 entries at 3 stored frames (8 fps) showed the 3 frames quickly in file order, so the badge reads `movi` sequentially at the header rate and does not follow the index |
 | Empty frames | **skipped [C, own test]:** zero-length `00dc` chunks (39 after one still frame, 8 fps) did not hold the previous picture; the still frame flashed briefly and playback went on with the next real frame, so empty chunks take no display time |
 | Quality | the vendor app uses JPEG `q:v` 10 / 7 / 5 (low / medium / high). For photos, `q:v` 10 looked poor even from a distance and `q:v` 5 was acceptable at about 20 cm (user judgement, own test) |

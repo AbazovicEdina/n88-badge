@@ -18,3 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Media notes from own hardware tests: very low frame rates work; frame reuse, empty frames and 4:4:4
   JPEG do not; photo quality default.
 - ADR 0001: proposed technology stack.
+- Gradle project with the modules `core/protocol`, `core/media`, `core/badge` and `app`, a Gradle
+  wrapper with checksum and pinned versions.
+- Protocol code: control channel, RCSP framing, E1 handshake and file transfer, with test vectors.
+- Media code: photo and video conversion to badge clips on the phone (crop, zoom, trim, rotation, HDR to
+  SDR), AVI writer and JPEG checks, with synthetic test clips.
+- App shell with the chosen visual direction ("stationery, sparing"), light and dark.

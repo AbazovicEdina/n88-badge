@@ -23,8 +23,16 @@ is a Samsung Galaxy S25+; the recipient's phone model is unknown.
 | Media encode | Own AVI (RIFF) muxer + `Bitmap.compress(JPEG)`; optional PCM 16 kHz mono | MJPEG-in-AVI is simple. This avoids FFmpeg binaries, which are large, licence-heavy and hard to audit. |
 | Persistence | Room (library, playlists), DataStore (settings) | Standard and migration-friendly |
 | Background | Foreground service of type `connectedDevice` while a playlist runs | Required for ongoing BLE work on Android 14+ |
-| Min SDK | 29 (Android 10), to be confirmed once the recipient's phone is known | Wide coverage; Photo Picker is backported |
-| Build | Gradle Kotlin DSL, version catalog, pinned versions, dependency verification | Reproducibility and auditability |
+| Min SDK | 33 for now (the BLE layer uses the API 33 write calls); 29 is possible with fallbacks once the recipient's phone is known | Wide coverage; Photo Picker is backported |
+| Build | Gradle Kotlin DSL, version catalog, pinned versions, wrapper with checksum, dependency verification (to do) | Reproducibility and auditability |
+| Modules | `core/protocol` (pure Kotlin), `core/media`, `core/badge`, `app` | Protocol and media logic testable apart from the UI |
+
+## Notes
+
+- 2026-12-15: the Compose BOM is pinned to 2026.06.00. Later BOMs need Android Gradle plugin 9.1 and
+  compile SDK 37; that upgrade is left until after the first release.
+- The vendor's authentication constants are read from a local `interop.properties` at build time and
+  are not in the repository.
 
 ## Consequences
 

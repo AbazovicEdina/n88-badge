@@ -4,9 +4,9 @@ An independent, local-first Android app for the **N88 smart e-badge**, a round 1
 It is an alternative to the vendor app. Its main goal is a **playlist of your own images, GIFs and videos**
 that plays automatically on the badge.
 
-> **Status: pre-alpha, protocol analysis.** There is no installable app yet. Nothing in this
-> repository should be read as a confirmed hardware feature unless [`docs/protocol`](docs/protocol/)
-> marks it as confirmed.
+> **Status: pre-alpha.** The protocol and media code is in place and tested; the app itself is only a
+> shell so far. Nothing in this repository should be read as a confirmed hardware feature unless
+> [`docs/protocol`](docs/protocol/) marks it as confirmed.
 
 ## Principles
 
@@ -14,6 +14,25 @@ that plays automatically on the badge.
 - **Your media stays yours:** media is processed on the phone and sent over Bluetooth only to the badge you select.
 - **Auditable:** the full source code is public, with pinned dependencies and documented build and release steps.
 - **Safe for the hardware:** no firmware updates, no factory reset, no blind writes. The vendor app keeps working.
+
+## Building
+
+Requirements: JDK 17 and the Android SDK (platform 36).
+
+```
+./gradlew test testDebugUnitTest :app:assembleDebug
+```
+
+| Module | Content |
+|---|---|
+| `core/protocol` | Pure Kotlin: control channel, RCSP framing, E1 handshake, file transfer |
+| `core/media` | Photo and video conversion to 368 × 368 MJPEG AVI clips |
+| `core/badge` | Bluetooth LE link and badge session |
+| `app` | The Android app |
+
+The badge accepts commands only after an authentication step that uses fixed values set by the chip
+vendor. They are not part of this repository. To talk to a badge, copy `interop.properties.example` to
+`interop.properties` and fill them in. The tests and the build work without them.
 
 ## Documentation
 

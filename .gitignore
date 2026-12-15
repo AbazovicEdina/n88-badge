@@ -38,6 +38,8 @@ output-metadata.json
 *.der
 keystore.properties
 signing.properties
+# Vendor authentication constants for the badge (see interop.properties.example)
+interop.properties
 release-signing/
 .env
 .env.*

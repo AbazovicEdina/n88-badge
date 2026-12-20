@@ -13,6 +13,13 @@ val interop = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// The release key stays on the developer's machine, also in an ignored file (see docs/release.md).
+// Without it, assembleRelease builds an unsigned APK.
+val signing = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
 android {
     namespace = "dev.n88badge.app"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -27,10 +34,25 @@ android {
         buildConfigField("String", "RCSP_ADDRESS", "\"${interop.getProperty("rcsp.address", "")}\"")
     }
 
+    signingConfigs {
+        if (signing.isNotEmpty()) create("release") {
+            storeFile = rootProject.file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("keyPassword")
+        }
+    }
     buildTypes {
         release {
+            // not shrunk: the APK stays easy to compare with the source
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
+    }
+    // Android would add a list of all libraries, encrypted for Google Play; the versions are public in libs.versions.toml.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

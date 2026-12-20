@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- No INTERNET permission: the app works offline only. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Bluetooth LE to find and talk to the badge; the scan is never used to derive location. -->
     <uses-permission
@@ -36,5 +37,18 @@
             android:name=".badge.UploadService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <!-- A library would ask Google Play services for a newer emoji font, which they may download. Not needed here.
+             The class comes with that library, which lint does not see. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:ignore="MissingClass"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
     </application>
 </manifest>

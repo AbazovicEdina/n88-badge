@@ -1,6 +1,5 @@
 package dev.n88badge.badge
 
-import dev.n88badge.protocol.RcspAuth
 import dev.n88badge.protocol.BadgeInfo
 import dev.n88badge.protocol.Browse
 import dev.n88badge.protocol.BrowseEntry
@@ -9,6 +8,7 @@ import dev.n88badge.protocol.Control
 import dev.n88badge.protocol.CtrlFrame
 import dev.n88badge.protocol.CtrlSeq
 import dev.n88badge.protocol.Rcsp
+import dev.n88badge.protocol.RcspAuth
 import dev.n88badge.protocol.RcspFrame
 import dev.n88badge.protocol.RcspSeq
 import dev.n88badge.protocol.RcspStream
@@ -128,6 +128,9 @@ class BadgeSession(
             log("set language: no acknowledgement")
         }
     }
+
+    /** Battery level in percent, if the badge reports one (standard Battery Service, read only). */
+    suspend fun batteryLevel(): Int? = link.batteryLevel()
 
     suspend fun badgeInfo(): BadgeInfo {
         sendCtrl(Control.CMD_BADGE_INFO, byteArrayOf(0x01))

@@ -32,6 +32,9 @@ class BleLink(private val context: Context, private val log: (String) -> Unit) {
         val CTRL_OUT: UUID = UUID.fromString("c2e6fd02-e966-1000-8000-bef9c223df6a")
         val CTRL_CFG: UUID = UUID.fromString("c2e6fd03-e966-1000-8000-bef9c223df6a")
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+        /** Standard Bluetooth Battery Service and its level characteristic (percent). */
+        val BATTERY_SERVICE: UUID = UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb")
+        val BATTERY_LEVEL: UUID = UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb")
     }
 
     val ctrlIn = Channel<ByteArray>(Channel.UNLIMITED)
@@ -47,6 +50,7 @@ class BleLink(private val context: Context, private val log: (String) -> Unit) {
     private val opLock = Mutex()
     private val writeLock = Mutex()
     @Volatile private var pending: CompletableDeferred<Int>? = null
+    @Volatile private var readValue: ByteArray? = null
     private val connectResult = CompletableDeferred<Int>()
 
     private val callback = object : BluetoothGattCallback() {
@@ -70,6 +74,10 @@ class BleLink(private val context: Context, private val log: (String) -> Unit) {
         override fun onMtuChanged(g: BluetoothGatt, newMtu: Int, status: Int) { mtu = newMtu; pending?.complete(status) }
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) { pending?.complete(status) }
         override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, status: Int) { pending?.complete(status) }
+        override fun onCharacteristicRead(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
+            readValue = value
+            pending?.complete(status)
+        }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) {
             when (c.uuid) {
@@ -94,6 +102,8 @@ class BleLink(private val context: Context, private val log: (String) -> Unit) {
         log("connected after ${(System.currentTimeMillis() - t0) / 1000.0} s (status $status)")
         op("request MTU") { it.requestMtu(517) }
         log("ATT MTU $mtu")
+        // shorter connection interval: uploads are paced by it (standard Android request, no badge command)
+        if (gatt?.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH) == true) log("connection priority high requested")
         op("discover services") { it.discoverServices() }
         for (uuid in listOf(CTRL_IN, CTRL_CFG, RCSP_NOTIFY)) enableNotifications(uuid)
         log("notifications enabled (fd01, fd03, AE02)")
@@ -134,6 +144,26 @@ class BleLink(private val context: Context, private val log: (String) -> Unit) {
             } finally {
                 pending = null
             }
+        }
+    }
+
+    /**
+     * Battery level in percent from the standard Battery Service: a plain read, nothing is written.
+     * Null when the badge does not offer it or sends no valid value.
+     */
+    suspend fun batteryLevel(): Int? {
+        val c = gatt?.getService(BATTERY_SERVICE)?.getCharacteristic(BATTERY_LEVEL) ?: return null
+        if (c.properties and BluetoothGattCharacteristic.PROPERTY_READ == 0) return null
+        return try {
+            readValue = null
+            op("read battery level", timeoutMs = 3_000) { it.readCharacteristic(c) }
+            readValue?.firstOrNull()?.toInt()?.and(0xFF)?.takeIf { it in 0..100 }
+        } catch (e: IllegalStateException) {
+            log("battery level not readable: ${e.message}")
+            null
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+            log("battery level: no answer")
+            null
         }
     }
 

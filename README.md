@@ -40,6 +40,7 @@ vendor. They are not part of this repository. To talk to a badge, copy `interop.
 |---|---|
 | BLE protocol (independently documented) | [`docs/protocol/n88-ble-protocol.md`](docs/protocol/n88-ble-protocol.md) |
 | Feasibility and playlist strategy | [`docs/feasibility.md`](docs/feasibility.md) |
+| Design system | [`docs/design-system.md`](docs/design-system.md) |
 | Architecture decisions | [`docs/decisions/`](docs/decisions/) |
 | Changelog | [`CHANGELOG.md`](CHANGELOG.md) |
 
@@ -65,3 +66,8 @@ Parts of the code and documentation were written with an AI coding assistant and
 ## License
 
 To be decided before the first public release.
+
+The app bundles three fonts under the [SIL Open Font License 1.1](https://openfontlicense.org):
+Fraunces, DM Sans and Caveat. Its icons use shapes from Google's
+[Material Icons](https://github.com/google/material-design-icons) under the Apache License 2.0. All license texts are
+in `app/src/main/assets/licenses/`.

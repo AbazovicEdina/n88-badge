@@ -1,18 +1,29 @@
-# N88 Badge (working title)
+# N88 Badge
 
-An independent, local-first Android app for the **N88 smart e-badge**, a round 1.85″ display badge.
-It is an alternative to the vendor app. Its main goal is a **playlist of your own images, GIFs and videos**
-that plays automatically on the badge.
+**[App herunterladen](https://github.com/AbazovicEdina/n88-badge/releases/latest/download/n88-badge.apk)** · [Alle Versionen](https://github.com/AbazovicEdina/n88-badge/releases)
 
-> **Status: pre-alpha.** The protocol and media code is in place and tested; the app itself is only a
-> shell so far. Nothing in this repository should be read as a confirmed hardware feature unless
-> [`docs/protocol`](docs/protocol/) marks it as confirmed.
+Eigene Playlists aus Fotos, GIFs und Videos für das N88 E-Badge. Ohne Konto, ohne Internet, ohne Werbung.
+
+1. Auf **App herunterladen** tippen und die Datei öffnen. Du brauchst Android 13 oder neuer.
+2. Fragt das Handy nach, die Installation erlauben.
+3. Meldet ein Samsung-Handy „Unbekannte App gesperrt“: in den Einstellungen nach „Automatische Sperre“ suchen, kurz
+   ausschalten, App installieren, wieder einschalten.
+
+**Updates** sind freiwillig: die neue Version hier laden und öffnen, ohne die alte zu löschen. Playlists bleiben erhalten.
+Was die App mit deinen Daten macht, steht kurz und auf Deutsch in [`PRIVACY.md`](PRIVACY.md).
+
+---
+
+An independent, local-first Android app for the **N88 smart e-badge**, a round 1.85″ display badge. It is an
+alternative to the vendor app. It renders a **playlist of your own photos, GIFs and videos** into one looping clip that
+the badge plays on its own, without the phone. The app's interface is in German.
 
 ## Principles
 
-- **Local-first:** no account, no cloud, no ads, no analytics or telemetry. The target is no `INTERNET` permission at all.
+- **Local-first:** no account, no cloud, no ads, no analytics or telemetry, and no `INTERNET` permission.
 - **Your media stays yours:** media is processed on the phone and sent over Bluetooth only to the badge you select.
-- **Auditable:** the full source code is public, with pinned dependencies and documented build and release steps.
+- **Auditable:** the full source code is public, with pinned dependencies and documented build and release steps
+  ([`docs/release.md`](docs/release.md)).
 - **Safe for the hardware:** no firmware updates, no factory reset, no blind writes. The vendor app keeps working.
 
 ## Building
@@ -42,6 +53,10 @@ vendor. They are not part of this repository. To talk to a badge, copy `interop.
 | Feasibility and playlist strategy | [`docs/feasibility.md`](docs/feasibility.md) |
 | Design system | [`docs/design-system.md`](docs/design-system.md) |
 | Architecture decisions | [`docs/decisions/`](docs/decisions/) |
+| Privacy and permissions | [`PRIVACY.md`](PRIVACY.md) |
+| Security, reporting a problem | [`SECURITY.md`](SECURITY.md) |
+| Release steps, checking a download | [`docs/release.md`](docs/release.md) |
+| Prompt for an independent review | [`docs/audit-prompt.md`](docs/audit-prompt.md) |
 | Changelog | [`CHANGELOG.md`](CHANGELOG.md) |
 
 ## Disclaimer
@@ -65,7 +80,7 @@ Parts of the code and documentation were written with an AI coding assistant and
 
 ## License
 
-To be decided before the first public release.
+The code is under the [MIT License](LICENSE).
 
 The app bundles three fonts under the [SIL Open Font License 1.1](https://openfontlicense.org):
 Fraunces, DM Sans and Caveat. Its icons use shapes from Google's

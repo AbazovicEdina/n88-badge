@@ -75,9 +75,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   position, pause and the motion setting.
 - "Zentrieren" next to the round preview puts a moved picture back in the middle.
 - "Von vorn" in the video editor; the blurred edge of a playing video moves along in the preview.
+- Signed release builds (the key stays outside the repository) and `tools/build-release.sh`, which checks the result.
+- Privacy statement, security notes, release and verification steps, a prompt for an independent review, and a download link
+  with German instructions on the project page.
+- No request for a newer emoji font to Google Play services, which a library makes after the start.
 
 ### Changed
 
+- Photos, GIFs and videos are much cleaner on the badge, at the same size: edges have no stairs and thin lines stay whole.
+  Clips that are already on the badge get this when they are sent again.
+- The welcome screen shows Seoul at night across the full width, and its text and steps share one left edge.
 - New look (ADR 0007): playlists as punched tickets, icons on the main buttons, the badge page opens from the
   taped note, no tabs at the bottom.
 - Folder chips stay in one line; the plus for a new folder stays visible however many folders there are.
@@ -99,6 +106,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Pairing steps: each number and its text share one middle, and the circle grows with the text.
 - Pausing a video and playing it again goes on where it stopped.
 - A paused video can be moved and zoomed in its editor.
 - No frame is larger than 32,000 bytes; larger ones probably caused a short picture fault on the badge.
@@ -107,8 +115,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A playlist shows one value for the room on the badge, with the older clip it replaces counted in.
 - Pictures the gallery has no thumbnail for are shown from the picture itself.
 - Dialogs with a text field no longer redraw without end on some screen widths.
-- The welcome drawing and pairing hints match the badge: the Bluetooth button sits at about 4 o'clock,
-  and the badge may show its QR code or its pairing screen.
+- Pairing hints match the badge: it may show its QR code or its pairing screen.
 - Values like "≈ 10 s" no longer break across lines; scroll hints no longer cover content.
 - Dragging items to a new place no longer stutters: rows keep their identity while they move, and
   thumbnails stay in memory. Long playlists scroll along while an item is dragged to the edge.

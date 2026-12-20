@@ -1,6 +1,7 @@
 # Feasibility: automatic playlists on the N88
 
-State after static analysis and one recorded vendor-app session. No hardware test with this app yet.
+What the badge can do, found by analysis, one recorded vendor-app session and tests with this project's own code. The
+plan at the end became the app.
 
 ## What is confirmed
 
@@ -64,6 +65,14 @@ with the expected pictures, timing and quality:
   clips that had played on the badge).
 - **Quality:** Android JPEG quality 90 matches the chosen `q:v` 2 (SSIM 0.958 vs 0.957 against the
   source, PSNR 39.1 vs 39.0 dB), at about 9 % larger frames (17.4 vs 15.9 KB mean). Quality 90 is the default.
+- **Scaling:** Android's decoder looks at four pixels for each new one when it makes a photo smaller. That shows as
+  stairs on edges and dotted thin lines. The app now lets the decoder only halve the photo and does the rest itself
+  (`Resample`). Against an ideal scaling, seven test pictures at two zoom levels went from 26–52 dB to 39–67 dB before
+  JPEG compression, and from 26–49 dB to 30–50 dB after it, with equal or smaller frames. It takes about 0.1 s per photo
+  (measured on a PC). Videos go through the same filter on the graphics chip. The shaders were run in a browser on three
+  test pictures at 1080 and 2160 px: 34–48 dB before, 40–53 dB now, with frames of the same size.
+  Compared on the badge: the old scaling was clearly worse, quality 95 looked the same as 90 and is larger, and fine grain
+  against colour bands only looked grey. So quality 90 without grain stays.
 - **Speed:** cropping and encoding six large photos (up to 6400 px wide) took about 0.3 s on a current phone.
 - **Storage:** each photo is stored once. The clip runs at one frame per *g* seconds, where *g* is the
   greatest common divisor of all display times (for example 10 s per photo gives one frame every 10 s).

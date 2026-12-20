@@ -78,60 +78,83 @@ object PhotoFrames {
     private const val QUALITY_STEP = 3
     private const val MIN_QUALITY = 30
 
+    /** A photo is decoded at least this much larger than it is shown; [Resample] does the rest. */
+    private const val DECODE_FACTOR = 3
+
+    /** Pictures other than JPEG lose whole pixel rows when the decoder makes them smaller, so only when they are huge. */
+    private const val MAX_FULL_PIXELS = 16_000_000L
+
     /**
-     * Decodes [source] straight to a [SIZE] × [SIZE] sRGB bitmap of the chosen [crop]. The decoder scales
-     * first and crops after, so a 4K photo is never held in memory at full size. EXIF rotation is applied
-     * by the decoder.
+     * Decodes [source] to a [SIZE] × [SIZE] sRGB bitmap of the chosen [crop]. The decoder only halves the
+     * photo once or more, so a large one is never held in memory at full size; the exact size is made by
+     * [Resample]. EXIF rotation is applied by the decoder.
      */
     fun render(source: ImageDecoder.Source, crop: Crop): Bitmap {
-        var square: Rect? = null
-        val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+        var full = Rect()
+        var part = Rect()
+        var sample = 1
+        val decoded = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             val w = info.size.width
             val h = info.size.height
-            val sq = crop.square(w, h)
+            val square = crop.square(w, h)
+            val exact = info.mimeType == "image/jpeg" || w.toLong() * h > MAX_FULL_PIXELS
+            sample = 1
+            while (exact && square.width() / (sample * 2) >= DECODE_FACTOR * SIZE) sample *= 2
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            decoder.isMutableRequired = true  // so the corners can be softened in place
             decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
-            if (crop.leavesEdge(w, h)) {
-                // zoomed out: decode the whole picture at its size in the frame, the backdrop goes around it
-                val s = SIZE.toDouble() / sq.width()
-                decoder.setTargetSize(maxOf(1, (w * s).roundToInt()), maxOf(1, (h * s).roundToInt()))
-                square = sq
-                return@decodeBitmap
+            decoder.setTargetSampleSize(sample)
+            full = Rect(0, 0, w, h)
+            part = Rect(0, 0, w / sample, h / sample)
+            if (!crop.leavesEdge(w, h)) {
+                // only the crop, with some pixels around it for the filter
+                val margin = 3 * square.width() / SIZE + 4
+                part.intersect(
+                    (square.left - margin) / sample, (square.top - margin) / sample,
+                    (square.right + margin) / sample, (square.bottom + margin) / sample,
+                )
+                decoder.crop = part
             }
-            val s = SIZE.toDouble() / sq.width()
-            val tw = maxOf(SIZE, (w * s).roundToInt())
-            val th = maxOf(SIZE, (h * s).roundToInt())
-            val left = (sq.left * s).roundToInt().coerceIn(0, tw - SIZE)
-            val top = (sq.top * s).roundToInt().coerceIn(0, th - SIZE)
-            decoder.setTargetSize(tw, th)
-            decoder.crop = Rect(left, top, left + SIZE, top + SIZE)
-            decoder.memorySizePolicy = ImageDecoder.MEMORY_POLICY_DEFAULT
         }
-        val sq = square ?: return bitmap
-        val scaled = bitmap
-        val s = SIZE.toFloat() / sq.width()
         val frame = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(frame)
-        Backdrop.draw(canvas, crop.fill, scaled, Backdrop.cover(scaled.width, scaled.height, Rect(0, 0, scaled.width, scaled.height)))
-        canvas.drawBitmap(scaled, -sq.left * s, -sq.top * s, Paint(Paint.FILTER_BITMAP_FLAG))
-        scaled.recycle()
+        draw(decoded, part.left, part.top, 1.0 / sample, full.width(), full.height(), crop, frame)
+        decoded.recycle()
         return frame
     }
 
     /**
-     * Draws a picture that is already in memory (a video or GIF frame) into the [SIZE] × [SIZE] frame
-     * [out] as framed by [crop], with the backdrop where the picture ends.
+     * Draws a picture that is already in memory (a GIF frame) into the [SIZE] × [SIZE] frame [out] as
+     * framed by [crop], with the backdrop where the picture ends.
      */
-    fun drawFramed(source: Bitmap, crop: Crop, out: Bitmap) {
-        val w = source.width
-        val h = source.height
-        val sq = crop.square(w, h)
+    fun drawFramed(source: Bitmap, crop: Crop, out: Bitmap) = draw(source, 0, 0, 1.0, source.width, source.height, crop, out)
+
+    /**
+     * Draws the [crop] of a [width] × [height] picture into [out]. [pixels] holds that picture, or the part
+     * of it that starts at ([left], [top]), at [scale] times its size.
+     */
+    private fun draw(pixels: Bitmap, left: Int, top: Int, scale: Double, width: Int, height: Int, crop: Crop, out: Bitmap) {
+        val square = crop.square(width, height)
+        val s = SIZE.toDouble() / square.width()
+        // the part of the frame the picture covers: all of it, unless zoomed out
+        val l = (-square.left * s).roundToInt().coerceIn(0, SIZE - 1)
+        val t = (-square.top * s).roundToInt().coerceIn(0, SIZE - 1)
+        val r = ((width - square.left) * s).roundToInt().coerceIn(l + 1, SIZE)
+        val b = ((height - square.top) * s).roundToInt().coerceIn(t + 1, SIZE)
+        val transparent = pixels.hasAlpha()
+        val argb = Resample.scale(
+            pixels.width, pixels.height, transparent,
+            (square.left + l / s) * scale - left, (square.top + t / s) * scale - top, (r - l) / s * scale, (b - t) / s * scale,
+            r - l, b - t,
+        ) { y, row -> pixels.getPixels(row, 0, pixels.width, 0, y, pixels.width, 1) }
+        if (r - l == SIZE && b - t == SIZE) return out.setPixels(argb, 0, SIZE, 0, 0, SIZE, SIZE)
         val canvas = Canvas(out)
-        if (crop.leavesEdge(w, h)) Backdrop.draw(canvas, crop.fill, source, Backdrop.cover(w, h, Rect(0, 0, w, h)))
-        val k = SIZE.toFloat() / sq.width()
-        val m = android.graphics.Matrix().apply { setScale(k, k); postTranslate(-sq.left * k, -sq.top * k) }
-        canvas.drawBitmap(source, m, Paint(Paint.FILTER_BITMAP_FLAG))
+        Backdrop.draw(canvas, crop.fill, pixels, Backdrop.cover(pixels.width, pixels.height, Rect(0, 0, pixels.width, pixels.height)))
+        if (transparent) {
+            val scaled = Bitmap.createBitmap(argb, r - l, b - t, Bitmap.Config.ARGB_8888)
+            canvas.drawBitmap(scaled, l.toFloat(), t.toFloat(), null)
+            scaled.recycle()
+        } else {
+            out.setPixels(argb, 0, r - l, l, t, r - l, b - t)
+        }
     }
 
     /** Like [drawFramed], into a new frame. */

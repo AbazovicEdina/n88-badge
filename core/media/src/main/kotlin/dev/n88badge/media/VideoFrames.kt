@@ -49,13 +49,14 @@ data class VideoStats(val decoded: Int, val rendered: Int, val slots: Int, val m
 
 /**
  * Turns a video into badge frames: the platform decoder (usually hardware) renders into an OpenGL
- * texture; a first pass applies the file's rotation, the crop and zoom and draws at twice the target
- * size with four samples per pixel, a second pass averages down to 368 × 368. Only frames that are
- * needed for the output frame rate are drawn and encoded.
+ * texture; a first pass applies the file's rotation, the crop and zoom and draws at three times the target
+ * size with four samples per pixel, then two passes filter it down to 368 × 368 like photos. Only frames
+ * that are needed for the output frame rate are drawn and encoded.
  */
 object VideoFrames {
     const val SIZE = PhotoFrames.SIZE
-    private const val MID = SIZE * 2
+    /** Size of the picture before the last step; an odd multiple, so every new pixel has one in its middle. */
+    private const val MID = SIZE * 3
 
     fun probe(open: (MediaExtractor) -> Unit): VideoInfo {
         val ex = MediaExtractor()
@@ -210,7 +211,7 @@ object VideoFrames {
     private fun frameRateOf(f: MediaFormat): Float =
         try { f.getInteger(MediaFormat.KEY_FRAME_RATE).toFloat() } catch (_: ClassCastException) { f.getFloat(MediaFormat.KEY_FRAME_RATE) }
 
-    /** Offscreen OpenGL ES 2 context with the decoder's target texture and two framebuffers. */
+    /** Offscreen OpenGL ES 2 context with the decoder's target texture and three framebuffers. */
     private class Gl : AutoCloseable {
         private val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
         private val context: android.opengl.EGLContext
@@ -218,6 +219,8 @@ object VideoFrames {
         private val oesTex: Int
         private val midTex: Int
         private val midFbo: Int
+        private val wideTex: Int
+        private val wideFbo: Int
         private val outTex: Int
         private val outFbo: Int
         private val pass1: Int
@@ -249,9 +252,11 @@ object VideoFrames {
             check(EGL14.eglMakeCurrent(display, pbuffer, pbuffer, context)) { "eglMakeCurrent" }
 
             oesTex = newTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES)
-            midTex = newTexture(GLES20.GL_TEXTURE_2D).also { allocate(it, MID) }
+            midTex = newTexture(GLES20.GL_TEXTURE_2D).also { allocate(it, MID, MID) }
             midFbo = newFramebuffer(midTex)
-            outTex = newTexture(GLES20.GL_TEXTURE_2D).also { allocate(it, SIZE) }
+            wideTex = newTexture(GLES20.GL_TEXTURE_2D).also { allocate(it, SIZE, MID) }
+            wideFbo = newFramebuffer(wideTex)
+            outTex = newTexture(GLES20.GL_TEXTURE_2D).also { allocate(it, SIZE, SIZE) }
             outFbo = newFramebuffer(outTex)
             pass1 = program(PASS1)
             pass2 = program(PASS2)
@@ -297,7 +302,7 @@ object VideoFrames {
                 o[0], o[1], 0f, 1f,
             )
 
-            // pass 1: rotate, crop and zoom into the 736 px framebuffer, 4 samples per pixel
+            // pass 1: rotate, crop and zoom into the [MID] px framebuffer, 4 samples per pixel
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, midFbo)
             GLES20.glViewport(0, 0, MID, MID)
             GLES20.glUseProgram(pass1)
@@ -314,13 +319,9 @@ object VideoFrames {
             )
             drawQuad(pass1)
 
-            // pass 2: 2 x 2 average down to 368 px
-            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, outFbo)
-            GLES20.glViewport(0, 0, SIZE, SIZE)
-            GLES20.glUseProgram(pass2)
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, midTex)
-            GLES20.glUniform1i(GLES20.glGetUniformLocation(pass2, "sTex"), 0)
-            drawQuad(pass2)
+            // pass 2: down to 368 px with the filter photos get too (see Resample), across and then down
+            shrink(midTex, wideFbo, SIZE, MID, 1f / MID, 0f)
+            shrink(wideTex, outFbo, SIZE, SIZE, 0f, 1f / MID)
 
             // row 0 of the framebuffer is the top of the image, so the read needs no flip
             pixels.position(0)
@@ -328,6 +329,17 @@ object VideoFrames {
             checkGl("read")
             pixels.position(0)
             bitmap.copyPixelsFromBuffer(pixels)
+        }
+
+        private fun shrink(from: Int, to: Int, width: Int, height: Int, stepX: Float, stepY: Float) {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, to)
+            GLES20.glViewport(0, 0, width, height)
+            GLES20.glUseProgram(pass2)
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, from)
+            GLES20.glUniform1i(GLES20.glGetUniformLocation(pass2, "sTex"), 0)
+            GLES20.glUniform2f(GLES20.glGetUniformLocation(pass2, "uStep"), stepX, stepY)
+            GLES20.glUniform1fv(GLES20.glGetUniformLocation(pass2, "uWeight"), WEIGHTS.size, WEIGHTS, 0)
+            drawQuad(pass2)
         }
 
         private fun drawQuad(program: Int) {
@@ -354,9 +366,9 @@ object VideoFrames {
             return t[0]
         }
 
-        private fun allocate(tex: Int, size: Int) {
+        private fun allocate(tex: Int, width: Int, height: Int) {
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex)
-            GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, size, size, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null)
+            GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, width, height, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null)
         }
 
         private fun newFramebuffer(tex: Int): Int {
@@ -430,11 +442,33 @@ object VideoFrames {
                                          + at(vUv + vec2(-uStep, uStep)) + at(vUv + vec2(uStep, uStep)));
                 }
             """
+            /** Weights of a pixel in the middle and its eight neighbours on each side, for a third of the size. */
+            val WEIGHTS = Resample.weights(MID / SIZE)
             const val PASS2 = """
                 precision highp float;
                 varying vec2 vUv;
                 uniform sampler2D sTex;
-                void main() { gl_FragColor = texture2D(sTex, vUv); }
+                uniform vec2 uStep;
+                uniform float uWeight[9];
+                // averages light, not codes; colours are premultiplied with their cover
+                vec4 light(vec2 uv) {
+                    vec4 c = texture2D(sTex, uv);
+                    return vec4(pow(c.rgb / max(c.a, 0.004), vec3(2.2)) * c.a, c.a);
+                }
+                void main() {
+                    vec4 c = light(vUv);
+                    vec4 sum = c * uWeight[0];
+                    vec4 low = c;
+                    vec4 high = c;
+                    for (int i = 1; i < 9; i++) {
+                        vec4 a = light(vUv - uStep * float(i));
+                        vec4 b = light(vUv + uStep * float(i));
+                        sum += (a + b) * uWeight[i];
+                        if (i < 4) { low = min(low, min(a, b)); high = max(high, max(a, b)); }
+                    }
+                    sum = clamp(sum, low, high);
+                    gl_FragColor = vec4(pow(min(sum.rgb / max(sum.a, 0.004), 1.0), vec3(1.0 / 2.2)) * sum.a, sum.a);
+                }
             """
         }
     }

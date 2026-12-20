@@ -73,6 +73,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   menu of the playlist, with "Rückgängig".
 - Preview of a whole playlist (ADR 0010): the play symbol on the cover opens the real clip on a round screen, with
   position, pause and the motion setting.
+- "Zentrieren" next to the round preview puts a moved picture back in the middle.
 - "Von vorn" in the video editor; the blurred edge of a playing video moves along in the preview.
 
 ### Changed

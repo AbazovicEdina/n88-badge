@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -33,6 +34,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -140,7 +142,7 @@ abstract class SizePictures(firstNumber: Int, private val width: Int, private va
         compose.onNodeWithText("In Ordner").performClick(); settle(); capture("$m-move")
         compose.onNodeWithText("Fertig").performClick(); settle()
         compose.onNodeWithText("Platz").performScrollTo(); settle(); capture("$m-playlist-down")
-        open("Foto"); capture("$m-photo"); back()
+        open("Foto"); capture("$m-photo"); moveAndCenter("$m-photo-moved"); back()
         open("Video"); capture("$m-video"); back()
         compose.onNode(hasContentDescription("Vorschau abspielen")).performScrollTo().performClick()
         settle { compose.onAllNodesWithText("Das hat nicht geklappt", substring = true).fetchSemanticsNodes().isNotEmpty() }
@@ -250,6 +252,11 @@ class ChoicesScreensTest : ScreenPictures(firstNumber = 150) {
         open("Ein Foto"); capture("single-playlist")
         preview("single-preview"); back()
         open("Foto"); capture("single-photo")
+        for (dark in listOf(false, true)) {
+            runBlocking { app.settings.setTheme(if (dark) ThemeMode.DARK else ThemeMode.LIGHT) }
+            settle()
+            moveAndCenter("single-photo-moved-${if (dark) "dark" else "light"}")
+        }
     }
 
     /** A playlist of photos can really be made and played here. */
@@ -508,6 +515,17 @@ abstract class ScreenPictures(firstNumber: Int = 0) {
         val over = compose.onAllNodesWithText(text)[0].fetchSemanticsNode().boundsInRoot.bottom - button.boundsInRoot.top
         if (over > 0) list.performTouchInput { swipeUp(startY = centerY, endY = centerY - over - 100) }
         settle()
+    }
+
+    /** Drags the picture in an editor to the side and puts it back in the middle. */
+    protected fun moveAndCenter(name: String) {
+        val button = hasContentDescription("Zentrieren")
+        compose.onNode(button).assertDoesNotExist()
+        compose.onNode(hasContentDescription("Vorschau, so wie das Badge es zeigt")).performTouchInput { swipe(center, center - Offset(width / 4f, 0f)) }
+        settle()
+        capture(name)
+        compose.onNode(button).performClick(); settle()
+        compose.onNode(button).assertDoesNotExist()
     }
 
     protected fun tap(description: String) {

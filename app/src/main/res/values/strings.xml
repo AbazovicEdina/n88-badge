@@ -67,6 +67,7 @@
     <!-- photo editor -->
     <string name="photo_hint">Ziehen verschiebt, zwei Finger zoomen.</string>
     <string name="zoom">Zoom</string>
+    <string name="center">Zentrieren</string>
     <string name="duration">Dauer</string>
     <string name="still">Bleibt stehen</string>
     <string name="still_hint">Ein einzelnes Foto bleibt einfach stehen, ohne Dauer.</string>

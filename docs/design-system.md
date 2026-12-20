@@ -101,6 +101,8 @@ Fraunces for titles, DM Sans for everything that is read or tapped, Caveat for h
   Bluetooth-Taste" are on the screen. If another app is open, a notification says the same.
 - **Choice inside a list.** A question about one row is a segmented control right below it, starting where the cover
   starts, and only there while it matters ("Neue Version" or "Alte behalten").
+- **Back to the middle.** Next to a framing preview a small round button centres the picture. It is there only while the
+  picture is off centre, so it also tells that it is.
 - **Playing.** "Von vorn" and play or pause are the same two buttons wherever something plays. Nothing plays unasked: the
   play symbol on a cover says that it can.
 - **Storage bar.** Always there, also at 0 and with nothing chosen, so it does not come and go.

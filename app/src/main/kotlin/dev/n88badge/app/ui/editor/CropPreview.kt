@@ -1,10 +1,14 @@
 package dev.n88badge.app.ui.editor
 
 import android.graphics.Rect
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,6 +49,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -53,11 +59,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import dev.n88badge.app.R
 import dev.n88badge.app.data.isOwnColor
+import dev.n88badge.app.ui.AppIcons
 import dev.n88badge.app.ui.Swatches
 import dev.n88badge.app.ui.theme.N88
 import dev.n88badge.media.Backdrop
 import dev.n88badge.media.Crop
 import dev.n88badge.media.PhotoFrames
+import kotlin.math.abs
 
 const val MAX_ZOOM = 4f
 
@@ -76,7 +84,7 @@ val FILLS: List<Pair<Int, Int>> = listOf(
 
 /**
  * Round preview: exactly the part of the picture the badge shows, with the chosen edge when zoomed
- * out. Drag to move, pinch to zoom. The [image] may be any size; the crop is relative. While a video
+ * out. Drag to move, pinch to zoom, and a button to put it back in the middle. The [image] may be any size; the crop is relative. While a video
  * plays in the [overlay], [live] is its picture right now, so that the blurred edge moves along like on
  * the badge.
  */
@@ -99,53 +107,74 @@ fun CropPreview(
     val backdrop = remember(source, crop.fill, edge) {
         if (edge && source != null) backdropOf(source, crop.fill, if (live != null) LIVE_SIZE else PhotoFrames.SIZE) else null
     }
-    Box(
-        modifier.fillMaxWidth(fraction).aspectRatio(1f)
-            .border(2.dp, ring, CircleShape).padding(8.dp)
-            .clip(CircleShape).background(N88.paper.kraft)
-            .semantics { contentDescription = description },
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val img = image ?: return@Canvas
-            val (visLeft, visTop, visSide) = crop.visibleSquare(img.width, img.height)
-            val k = size.width / visSide
-            if (backdrop != null) {
-                val bi = (backdrop.width * (1 - VISIBLE) / 2).toInt()
-                val bs = backdrop.width - 2 * bi
-                drawImage(backdrop, IntOffset(bi, bi), IntSize(bs, bs), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
-            }
-            // the part of the picture inside the circle
-            val l = maxOf(visLeft, 0f); val t = maxOf(visTop, 0f)
-            val r = minOf(visLeft + visSide, img.width.toFloat()); val b = minOf(visTop + visSide, img.height.toFloat())
-            if (r - l >= 1 && b - t >= 1) {
-                drawImage(
-                    img, IntOffset(l.toInt(), t.toInt()), IntSize((r - l).toInt(), (b - t).toInt()),
-                    dstOffset = IntOffset(((l - visLeft) * k).toInt(), ((t - visTop) * k).toInt()),
-                    dstSize = IntSize(((r - l) * k).toInt(), ((b - t) * k).toInt()),
-                )
-            }
-        }
-        overlay()
-        // on top of the overlay, so moving and zooming also work while a video plays
+    Box(modifier.fillMaxWidth(fraction).aspectRatio(1f)) {
         Box(
-            Modifier.fillMaxSize().pointerInput(image) {
-                val img = image ?: return@pointerInput
-                detectTransformGestures { _, pan, zoomChange, _ ->
-                    val c = latest
-                    val z = (c.zoom * zoomChange).coerceIn(Crop.MIN_ZOOM, MAX_ZOOM)
-                    // one preview pixel covers (crop side / preview size) image pixels
-                    val side = minOf(img.width, img.height) / z
-                    val scale = side * VISIBLE / size.width
-                    val next = c.copy(
-                        centerX = c.centerX - pan.x * scale / img.width,
-                        centerY = c.centerY - pan.y * scale / img.height,
-                        zoom = z,
-                    ).clamped(img)
-                    latest = next
-                    onChange(next)
+            Modifier.fillMaxSize()
+                .border(2.dp, ring, CircleShape).padding(8.dp)
+                .clip(CircleShape).background(N88.paper.kraft)
+                .semantics { contentDescription = description },
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val img = image ?: return@Canvas
+                val (visLeft, visTop, visSide) = crop.visibleSquare(img.width, img.height)
+                val k = size.width / visSide
+                if (backdrop != null) {
+                    val bi = (backdrop.width * (1 - VISIBLE) / 2).toInt()
+                    val bs = backdrop.width - 2 * bi
+                    drawImage(backdrop, IntOffset(bi, bi), IntSize(bs, bs), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
                 }
-            },
-        )
+                // the part of the picture inside the circle
+                val l = maxOf(visLeft, 0f); val t = maxOf(visTop, 0f)
+                val r = minOf(visLeft + visSide, img.width.toFloat()); val b = minOf(visTop + visSide, img.height.toFloat())
+                if (r - l >= 1 && b - t >= 1) {
+                    drawImage(
+                        img, IntOffset(l.toInt(), t.toInt()), IntSize((r - l).toInt(), (b - t).toInt()),
+                        dstOffset = IntOffset(((l - visLeft) * k).toInt(), ((t - visTop) * k).toInt()),
+                        dstSize = IntSize(((r - l) * k).toInt(), ((b - t) * k).toInt()),
+                    )
+                }
+            }
+            overlay()
+            // on top of the overlay, so moving and zooming also work while a video plays
+            Box(
+                Modifier.fillMaxSize().pointerInput(image) {
+                    val img = image ?: return@pointerInput
+                    detectTransformGestures { _, pan, zoomChange, _ ->
+                        val c = latest
+                        val z = (c.zoom * zoomChange).coerceIn(Crop.MIN_ZOOM, MAX_ZOOM)
+                        // one preview pixel covers (crop side / preview size) image pixels
+                        val side = minOf(img.width, img.height) / z
+                        val scale = side * VISIBLE / size.width
+                        val next = c.copy(
+                            centerX = c.centerX - pan.x * scale / img.width,
+                            centerY = c.centerY - pan.y * scale / img.height,
+                            zoom = z,
+                        ).clamped(img)
+                        latest = next
+                        onChange(next)
+                    }
+                },
+            )
+        }
+        CenterButton(image != null && !crop.isCentered, Modifier.align(Alignment.BottomEnd).offset(x = 14.dp, y = 4.dp)) {
+            onChange(latest.copy(centerX = 0.5f, centerY = 0.5f))
+        }
+    }
+}
+
+private val Crop.isCentered get() = abs(centerX - 0.5f) < 0.005f && abs(centerY - 0.5f) < 0.005f
+
+/** In the free corner next to the circle, and only while the picture is not in the middle. The zoom stays. */
+@Composable
+private fun CenterButton(visible: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    AnimatedVisibility(visible, modifier, enter = fadeIn(), exit = fadeOut()) {
+        // 48 dp to touch, 40 dp to see
+        Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).background(N88.paper.card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(AppIcons.Center, stringResource(R.string.center), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp)) }
+        }
     }
 }
 

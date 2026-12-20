@@ -1,10 +1,51 @@
 package dev.n88badge.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.SaveableStateHolder
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.n88badge.app.container
+import dev.n88badge.app.data.Tape
+import dev.n88badge.app.data.TapeColor
+import dev.n88badge.app.ui.badge.BadgeScreen
+import dev.n88badge.app.ui.cover.BadgePictureScreen
+import dev.n88badge.app.ui.cover.CoverScreen
+import dev.n88badge.app.ui.icon.IconScreen
+import dev.n88badge.app.ui.photo.PhotoEditorScreen
+import dev.n88badge.app.ui.playlist.PlaylistScreen
+import dev.n88badge.app.ui.playlist.PreviewScreen
+import dev.n88badge.app.ui.playlists.PlaylistsScreen
+import dev.n88badge.app.ui.settings.BadgeSettingsScreen
+import dev.n88badge.app.ui.settings.SettingsScreen
+import dev.n88badge.app.ui.settings.TapeSettingsScreen
+import dev.n88badge.app.ui.sync.SyncScreen
+import dev.n88badge.app.ui.upload.UploadScreen
+import dev.n88badge.app.ui.video.VideoEditorScreen
+import dev.n88badge.app.ui.welcome.WelcomeScreen
 
 /** Where the user is. Encoded as short strings so the back stack survives process death. */
 sealed interface Route {
@@ -80,3 +121,58 @@ class Navigator(private val stack: SnapshotStateList<Route>, private val saved: 
 
 val LocalNavigator = staticCompositionLocalOf<Navigator> { error("no navigator") }
 val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("no snackbar host") }
+
+@Composable
+fun AppRoot() {
+    val stack = rememberSaveable(
+        saver = listSaver<SnapshotStateList<Route>, String>({ it.map(Route::encode) }, { mutableStateListOf(*it.map(Route::decode).toTypedArray()) }),
+    ) { mutableStateListOf<Route>(Route.Playlists) }
+    val saved = rememberSaveableStateHolder()
+    val nav = remember(stack, saved) { Navigator(stack, saved) }
+    val snackbar = remember { SnackbarHostState() }
+    val bottom = remember { BottomArea() }
+    BackHandler(enabled = nav.canGoBack) { nav.back() }
+    val app = LocalContext.current.container
+    val welcomeDone by app.settings.welcomeDone.collectAsStateWithLifecycle(null)
+    val address by app.settings.badgeAddress.collectAsStateWithLifecycle("")
+    val tape by app.settings.tape.collectAsStateWithLifecycle(Tape.PLAIN)
+    val tapeColor by app.settings.tapeColor.collectAsStateWithLifecycle(TapeColor.SAGE.ordinal)
+    CompositionLocalProvider(
+        LocalNavigator provides nav, LocalSnackbar provides snackbar, LocalBottomArea provides bottom, LocalTape provides TapeStyle(tape, tapeColor),
+    ) {
+        Surface(Modifier.fillMaxSize()) {
+            // system bars, cutout and keyboard are kept clear here, once for every screen
+            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                when {
+                    welcomeDone == null -> Unit
+                    // first start: welcome until a badge is paired or the user skips it
+                    welcomeDone == false && address == null -> WelcomeScreen()
+                    else -> saved.SaveableStateProvider(nav.entry) { Screen(nav.current) }
+                }
+                // just above the main buttons, on the same margins (the message itself keeps 12 dp around it)
+                val above = with(LocalDensity.current) { bottom.heightPx.toDp() }
+                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(start = 4.dp, end = 4.dp, bottom = above)) {
+                    Snackbar(it, shape = MaterialTheme.shapes.medium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Screen(route: Route) = when (route) {
+    Route.Playlists -> PlaylistsScreen()
+    Route.Badge -> BadgeScreen()
+    Route.Settings -> SettingsScreen()
+    is Route.Playlist -> PlaylistScreen(route.id)
+    is Route.Preview -> PreviewScreen(route.playlistId, route.from)
+    is Route.Photo -> PhotoEditorScreen(route.itemId)
+    is Route.Video -> VideoEditorScreen(route.itemId)
+    is Route.Upload -> UploadScreen(route.playlistId)
+    is Route.Icon -> IconScreen(route.uri)
+    is Route.Cover -> CoverScreen(route.playlistId, route.uri)
+    is Route.BadgePicture -> BadgePictureScreen(route.uri)
+    Route.Sync -> SyncScreen()
+    Route.BadgeSettings -> BadgeSettingsScreen()
+    Route.TapeSettings -> TapeSettingsScreen()
+}

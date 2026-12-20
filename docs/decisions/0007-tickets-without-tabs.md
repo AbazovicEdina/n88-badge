@@ -1,6 +1,6 @@
 # 0007: Tickets without tabs, and one design system
 
-Status: accepted, provisional (2026-12-19). A second direction stays possible, see below.
+Status: accepted (2026-12-19), final since 2026-12-20: the start screen stays a list, *Seongsu Album* is not built.
 
 ## Context
 

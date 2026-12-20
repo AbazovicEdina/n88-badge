@@ -78,10 +78,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Signed release builds (the key stays outside the repository) and `tools/build-release.sh`, which checks the result.
 - Privacy statement, security notes, release and verification steps, a prompt for an independent review, and a download link
   with German instructions on the project page.
+- "Datenschutz" in the settings: where pictures go, what the app does not have, its permissions and a link to the full text.
 - No request for a newer emoji font to Google Play services, which a library makes after the start.
 
 ### Changed
 
+- Less memory: opening a large GIF needs a quarter of what it did, the GIF editor reuses its pictures, and lists keep
+  their small pictures only as large as they are shown.
 - Photos, GIFs and videos are much cleaner on the badge, at the same size: edges have no stairs and thin lines stay whole.
   Clips that are already on the badge get this when they are sent again.
 - The welcome screen shows Seoul at night across the full width, and its text and steps share one left edge.

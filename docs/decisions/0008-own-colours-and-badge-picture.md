@@ -1,6 +1,6 @@
 # 0008: Own colours, a picture for the badge, and a floating button
 
-Status: accepted, provisional (2026-12-19), like [0007](0007-tickets-without-tabs.md).
+Status: accepted (2026-12-19), final since 2026-12-20 like [0007](0007-tickets-without-tabs.md).
 
 ## Context
 

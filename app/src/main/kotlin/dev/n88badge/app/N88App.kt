@@ -14,6 +14,7 @@ import dev.n88badge.app.data.AppDatabase
 import dev.n88badge.app.data.Playlist
 import dev.n88badge.app.data.PlaylistRepository
 import dev.n88badge.app.data.Settings
+import dev.n88badge.app.ui.Thumbnails
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +94,12 @@ class N88App : Application() {
             container.playlists.releaseUnused()
             container.meter.run()
         }
+    }
+
+    /** The app is out of sight and the phone looks for memory: pictures in lists load again when needed. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_BACKGROUND) Thumbnails.clear()
     }
 }
 

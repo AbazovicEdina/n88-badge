@@ -157,6 +157,17 @@ object PhotoFrames {
         }
     }
 
+    /** The middle square of [source], at most [side] pixels wide, for small round pictures in lists. */
+    fun square(source: Bitmap, side: Int): Bitmap {
+        val from = minOf(source.width, source.height)
+        val to = minOf(from, side)
+        val argb = Resample.scale(
+            source.width, source.height, source.hasAlpha(),
+            (source.width - from) / 2.0, (source.height - from) / 2.0, from.toDouble(), from.toDouble(), to, to,
+        ) { y, row -> source.getPixels(row, 0, source.width, 0, y, source.width, 1) }
+        return Bitmap.createBitmap(argb, to, to, Bitmap.Config.ARGB_8888)
+    }
+
     /** Like [drawFramed], into a new frame. */
     fun framed(source: Bitmap, crop: Crop): Bitmap =
         Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888).also { drawFramed(source, crop, it) }

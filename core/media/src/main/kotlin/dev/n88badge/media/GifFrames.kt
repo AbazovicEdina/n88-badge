@@ -35,6 +35,19 @@ class GifFrames private constructor(private val movie: Movie) {
         return canvasBitmap
     }
 
+    // one is on the screen, one may still be drawn, one is free for the next picture
+    private val shown = arrayOfNulls<Bitmap>(3)
+    private var next = 0
+
+    /** Like [frameAt], to show on a screen: the bitmap stays as it is until two more were asked for. */
+    fun pictureAt(ms: Long): Bitmap {
+        val picture = frameAt(ms)
+        val out = shown[next] ?: Bitmap.createBitmap(picture.width, picture.height, Bitmap.Config.ARGB_8888).also { shown[next] = it }
+        next = (next + 1) % shown.size
+        Canvas(out).drawBitmap(picture, 0f, 0f, null)
+        return out
+    }
+
     /**
      * Turns the part from [VideoSpec.startUs] to [VideoSpec.endUs] into badge frames at the clip's frame
      * rate. Calls [onFrame] with each encoded frame and the number of output slots it fills.

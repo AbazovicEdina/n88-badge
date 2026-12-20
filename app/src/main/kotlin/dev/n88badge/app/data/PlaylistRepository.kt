@@ -350,15 +350,18 @@ class PlaylistRepository(private val context: Context, private val dao: Playlist
 
 /** Reads a GIF file whole; null when it is too large or cannot be read. */
 fun readGif(context: Context, uri: Uri): ByteArray? = runCatching {
-    context.contentResolver.openInputStream(uri)?.use { input ->
-        val out = java.io.ByteArrayOutputStream()
-        val buf = ByteArray(64 * 1024)
-        while (true) {
-            val n = input.read(buf)
-            if (n < 0) break
-            out.write(buf, 0, n)
-            if (out.size() > GifFrames.MAX_BYTES) return@use null
+    context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { file ->
+        val size = file.length
+        if (size > GifFrames.MAX_BYTES) return@use null
+        file.createInputStream().use { input ->
+            if (size > 0) {
+                // straight into an array of the right size: one that grows needs four times the memory
+                val bytes = ByteArray(size.toInt())
+                val read = input.readNBytes(bytes, 0, bytes.size)
+                if (read == bytes.size) bytes else bytes.copyOf(read)
+            } else {
+                input.readNBytes(GifFrames.MAX_BYTES + 1).takeIf { it.size <= GifFrames.MAX_BYTES }
+            }
         }
-        out.toByteArray()
     }
 }.getOrNull()

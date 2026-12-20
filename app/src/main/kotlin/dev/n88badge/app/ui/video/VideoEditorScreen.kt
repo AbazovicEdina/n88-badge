@@ -368,7 +368,7 @@ private fun rememberGifFrame(item: ItemEntity, atMs: Long, playing: Boolean, res
     }
     val frame by produceState<ImageBitmap?>(null, gif, atMs, playing, restarts, startMs, endMs) {
         val g = gif ?: return@produceState
-        fun at(ms: Long) = g.frameAt(ms).copy(Bitmap.Config.ARGB_8888, false).asImageBitmap()
+        fun at(ms: Long) = g.pictureAt(ms).asImageBitmap()
         if (!playing) {
             value = at(atMs)
             return@produceState

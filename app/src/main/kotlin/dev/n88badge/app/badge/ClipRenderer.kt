@@ -67,8 +67,7 @@ class ClipRenderer(private val context: Context) {
                     bitmap.recycle()
                     add(frame, item.seconds * motion.fps)
                 } else if (item.kind == MediaKind.GIF) {
-                    val bytes = checkNotNull(readGif(context, uri)) { "GIF not readable" }
-                    val gif = checkNotNull(GifFrames.open(bytes)) { "GIF not playable" }
+                    val gif = checkNotNull(readGif(context, uri)?.let { GifFrames.open(it) }) { "GIF not playable" }
                     val spec = VideoSpec(motion.fps, motion.quality, item.crop, item.startMs * 1000, item.endMs * 1000)
                     try {
                         gif.convert(spec, add)

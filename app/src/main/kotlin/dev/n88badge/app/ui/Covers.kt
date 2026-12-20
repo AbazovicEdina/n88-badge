@@ -35,7 +35,9 @@ import androidx.core.net.toUri
 import dev.n88badge.app.container
 import dev.n88badge.app.data.Covers
 import dev.n88badge.app.data.Playlist
+import dev.n88badge.app.ui.playlist.HERO_COVER
 import dev.n88badge.app.ui.theme.N88
+import dev.n88badge.media.PhotoFrames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -87,10 +89,11 @@ fun ClipCover(size: Dp) {
 @Composable
 fun Thumbnail(uri: String, size: Dp, isVideo: Boolean = false) {
     val context = LocalContext.current
-    val px = with(LocalDensity.current) { size.roundToPx() }
+    // the cover on a playlist's page grows into the preview
+    val px = with(LocalDensity.current) { size.roundToPx() } * (if (size >= HERO_COVER) 2 else 1)
     val key = "$px:$uri"
     val image by produceState(Thumbnails[key], key) {
-        value = Thumbnails[key] ?: withContext(Dispatchers.IO) { loadThumbnail(context, uri.toUri(), px * 2) }?.also { Thumbnails[key] = it }
+        value = Thumbnails[key] ?: withContext(Dispatchers.IO) { loadThumbnail(context, uri.toUri(), px) }?.also { Thumbnails[key] = it }
     }
     Box(Modifier.size(size)) {
         Box(Modifier.fillMaxSize().clip(CircleShape).background(N88.paper.track)) {
@@ -105,20 +108,22 @@ fun Thumbnail(uri: String, size: Dp, isVideo: Boolean = false) {
     }
 }
 
-/** The gallery's own thumbnail; where it has none, the picture itself at a small size. */
+/** The gallery's own thumbnail, cut to the part that is shown; where it has none, the picture itself at a small size. */
 private fun loadThumbnail(context: Context, uri: Uri, side: Int): ImageBitmap? =
-    runCatching { context.contentResolver.loadThumbnail(uri, Size(side, side), null) }.recoverCatching {
+    // asked for larger, because a wide picture is fitted into that size and only its middle is shown
+    runCatching { context.contentResolver.loadThumbnail(uri, Size(side * 2, side * 2), null) }.recoverCatching {
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
-            val scale = minOf(1f, side.toFloat() / minOf(info.size.width, info.size.height))
+            val scale = minOf(1f, side * 2f / minOf(info.size.width, info.size.height))
             decoder.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
-    }.getOrNull()?.asImageBitmap()
+    }.mapCatching { PhotoFrames.square(it, side) }.getOrNull()?.asImageBitmap()
 
 /**
  * Thumbnails already loaded in this run of the app, so lists show them at once when a screen opens
  * again or rows move. Video thumbnails in particular are slow to make.
  */
-private object Thumbnails {
+internal object Thumbnails {
     private val cache = object : LruCache<String, ImageBitmap>((Runtime.getRuntime().maxMemory() / 16).toInt()) {
         override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
     }
@@ -128,4 +133,6 @@ private object Thumbnails {
     operator fun set(key: String, value: ImageBitmap) {
         cache.put(key, value)
     }
+
+    fun clear() = cache.evictAll()
 }

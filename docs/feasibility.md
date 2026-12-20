@@ -68,6 +68,7 @@ with the expected pictures, timing and quality:
 - **Storage:** each photo is stored once. The clip runs at one frame per *g* seconds, where *g* is the
   greatest common divisor of all display times (for example 10 s per photo gives one frame every 10 s).
   Display times that share a large divisor (5, 10, 15, 30 s) therefore keep clips small.
+- **One photo:** a clip of a single photo stores it twice, because a clip of only one frame has not been tried.
 - **Safety:** every frame is checked (baseline, 4:2:0, 368 × 368, one scan) before it goes into a clip,
   and metadata is removed.
 

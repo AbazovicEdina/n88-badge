@@ -117,6 +117,9 @@ own test with the user noting the screen).
 only the RTC function. The JieLi BT and music functions (mask bits 0 and 1) are **not** advertised. The
 standard JieLi music controls (play/pause, next/previous, play mode) are therefore not expected to work.
 
+**Silence [C, own test].** The badge ended a ready connection about 10 seconds after the last message. An app that waits
+for its user should ask for something harmless now and then, such as the badge info.
+
 ## 4. Control channel ("A2D", service `fd00`) [C]/[S]
 
 Frame (all integers little-endian):
@@ -245,6 +248,7 @@ with its own steps 1 to 7 and a new name; all three were accepted and appear in 
 | Empty frames | **skipped [C, own test]:** zero-length `00dc` chunks (39 after one still frame, 8 fps) did not hold the previous picture; the still frame flashed briefly and playback went on with the next real frame, so empty chunks take no display time |
 | Quality | the vendor app uses JPEG `q:v` 10 / 7 / 5 (low / medium / high). For photos, `q:v` 10 looked poor even from a distance and `q:v` 5 was acceptable at about 20 cm (user judgement, own test) |
 | Audio | optional PCM s16le, 16 kHz, mono **[S]** |
+| Frame size | frames of up to 36 KB played fine. A clip with frames of up to 47 KB showed a short sideways fault, although the file was correct and its transfer confirmed; a limit in the player is likely but not proven **[S, own test]** |
 | Still images | single JPEG files are also accepted by the transfer path **[S]**; display not yet verified |
 
 Recorded example: 72 frames at 24 fps (3.0 s), about 7.7 KB per frame, 563 KB in total.

@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-20
+
 ### Added
 
 - Repository setup: `.gitignore` that blocks private reference material, signing keys and build output; `.gitattributes`.

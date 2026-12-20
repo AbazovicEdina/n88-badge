@@ -28,8 +28,8 @@ android {
         applicationId = "dev.n88badge.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0"
         buildConfigField("String", "RCSP_KEY", "\"${interop.getProperty("rcsp.key", "")}\"")
         buildConfigField("String", "RCSP_ADDRESS", "\"${interop.getProperty("rcsp.address", "")}\"")
     }

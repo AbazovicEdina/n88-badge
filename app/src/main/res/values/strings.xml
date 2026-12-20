@@ -6,6 +6,24 @@
 
     <!-- common -->
     <string name="cancel">Abbrechen</string>
+    <string name="back">Zurück</string>
+
+    <!-- playlists -->
+    <string name="on_badge">Auf dem Badge</string>
+
+    <!-- playlist -->
+    <plurals name="photos">
+        <item quantity="one">1&#160;Foto</item>
+        <item quantity="other">%1$d&#160;Fotos</item>
+    </plurals>
+    <plurals name="videos">
+        <item quantity="one">1&#160;Video</item>
+        <item quantity="other">%1$d&#160;Videos</item>
+    </plurals>
+
+    <!-- photo editor -->
+    <string name="zoom">Zoom</string>
+    <string name="photo_preview">Vorschau, so wie das Badge es zeigt</string>
 
     <!-- connection sheet -->
     <string name="press_button">Drück am Badge kurz die Bluetooth-Taste.</string>
@@ -15,6 +33,16 @@
     <string name="upload_done_note">Fertig! Jetzt einmal am Badge drücken.</string>
 
     <!-- settings -->
+    <string name="color_own">Eigene Farbe</string>
+    <string name="color_code">Farbcode</string>
+    <string name="color_hue">Farbton</string>
+    <string name="color_strength">Sättigung und Helligkeit</string>
+    <string name="color_stronger">Kräftiger</string>
+    <string name="color_paler">Blasser</string>
+    <string name="color_brighter">Heller</string>
+    <string name="color_darker">Dunkler</string>
+    <string name="use">Übernehmen</string>
+    <string name="cover_set_here">Als Titelbild</string>
     <string name="notify_channel_progress">Hochladen</string>
     <string name="notify_channel_button">Taste am Badge drücken</string>
     <string name="notify_channel_done">Hochladen fertig</string>
@@ -27,4 +55,12 @@
     <string name="notify_done">Clip ist auf dem Badge</string>
     <string name="notify_failed">Hochladen hat nicht geklappt</string>
     <string name="notify_failed_text">Tippe, um es noch einmal zu versuchen.</string>
+    <string name="video_play">Abspielen</string>
+    <string name="video_pause">Anhalten</string>
+    <string name="video_restart">Von vorn</string>
+    <string name="fill_title">Rand</string>
+    <string name="fill_blur">Verschwommen</string>
+    <string name="fill_black">Schwarz</string>
+    <string name="fill_white">Weiß</string>
+    <string name="on_badge_changed">Geändert</string>
 </resources>

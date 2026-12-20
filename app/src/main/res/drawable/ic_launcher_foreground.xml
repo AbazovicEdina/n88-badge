@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The round badge with a small heart on its screen; inside the 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- rim -->
+    <path
+        android:fillColor="#F5F1E8"
+        android:pathData="M54,27a27,27 0,1 1,0 54a27,27 0,1 1,0 -54z" />
+    <!-- screen -->
+    <path
+        android:fillColor="#789487"
+        android:pathData="M54,31.5a22.5,22.5 0,1 1,0 45a22.5,22.5 0,1 1,0 -45z" />
+    <!-- heart -->
+    <path
+        android:fillColor="#F5F1E8"
+        android:pathData="M54,64.5L45.3,56C42.9,53.6 42.9,49.8 45.3,47.4C47.6,45.1 51.3,45.2 53.5,47.5L54,48L54.5,47.5C56.7,45.2 60.4,45.1 62.7,47.4C65.1,49.8 65.1,53.6 62.7,56Z" />
+    <!-- small plum mark on the rim at about four o'clock, where the badge's Bluetooth button sits -->
+    <path
+        android:fillColor="#633B54"
+        android:pathData="M75.7,63.95a2.6,2.6 0,1 1,0 5.2a2.6,2.6 0,1 1,0 -5.2z" />
+</vector>

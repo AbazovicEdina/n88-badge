@@ -1,6 +1,8 @@
 package dev.n88badge.media
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
 import android.graphics.SurfaceTexture
 import android.media.MediaCodec
 import android.media.MediaExtractor
@@ -17,6 +19,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /** What part of a video becomes a clip, and how. Times are microseconds from the start of the video. */
 data class VideoSpec(
@@ -111,6 +114,14 @@ object VideoFrames {
 
             val square = spec.crop.square(vi.displayWidth, vi.displayHeight)
             val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+            // zoomed out: the video covers only [content] of the frame, the backdrop goes around it
+            val edge = spec.crop.leavesEdge(vi.displayWidth, vi.displayHeight)
+            val composed = if (edge) Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888) else bitmap
+            val k = SIZE.toFloat() / square.width()
+            val content = Rect(
+                (-square.left * k).roundToInt(), (-square.top * k).roundToInt(),
+                ((vi.displayWidth - square.left) * k).roundToInt(), ((vi.displayHeight - square.top) * k).roundToInt(),
+            )
             val bufInfo = MediaCodec.BufferInfo()
             var inputDone = false
             var nextSlot = 0
@@ -150,8 +161,13 @@ object VideoFrames {
                 c.releaseOutputBuffer(oi, slots > 0)
                 if (slots > 0) {
                     gl.drawFrame(vi, square, bitmap)
-                    overlay?.invoke(bitmap)
-                    val jpeg = PhotoFrames.encode(bitmap, spec.quality)
+                    if (edge) {
+                        val canvas = Canvas(composed)
+                        Backdrop.draw(canvas, spec.crop.fill, bitmap, Backdrop.cover(SIZE, SIZE, content))
+                        canvas.drawBitmap(bitmap, 0f, 0f, null)
+                    }
+                    overlay?.invoke(composed)
+                    val jpeg = PhotoFrames.encode(composed, spec.quality)
                     onFrame(jpeg, slots)
                     last = jpeg
                     rendered++
@@ -165,6 +181,7 @@ object VideoFrames {
                 nextSlot = totalSlots
             }
             bitmap.recycle()
+            if (composed !== bitmap) composed.recycle()
             return VideoStats(decoded, rendered, nextSlot, System.currentTimeMillis() - t0, c.name, notes)
         } finally {
             try { codec?.stop() } catch (_: IllegalStateException) {}
@@ -289,6 +306,12 @@ object VideoFrames {
             GLES20.glUniform1i(GLES20.glGetUniformLocation(pass1, "sTex"), 0)
             GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(pass1, "uTex"), 1, false, affine, 0)
             GLES20.glUniform1f(GLES20.glGetUniformLocation(pass1, "uStep"), 0.25f / MID)
+            // output (u, v) -> display position, to leave out what lies past the picture
+            GLES20.glUniform4f(
+                GLES20.glGetUniformLocation(pass1, "uDisp"),
+                square.width().toFloat() / vi.displayWidth, square.left.toFloat() / vi.displayWidth,
+                square.height().toFloat() / vi.displayHeight, square.top.toFloat() / vi.displayHeight,
+            )
             drawQuad(pass1)
 
             // pass 2: 2 x 2 average down to 368 px
@@ -395,18 +418,23 @@ object VideoFrames {
                 uniform samplerExternalOES sTex;
                 uniform mat4 uTex;
                 uniform float uStep;
-                vec4 at(vec2 uv) { return texture2D(sTex, (uTex * vec4(uv, 0.0, 1.0)).xy); }
+                uniform vec4 uDisp;
+                // premultiplied: transparent where the sample lies past the picture
+                vec4 at(vec2 uv) {
+                    vec2 d = uDisp.yw + uDisp.xz * uv;
+                    float inside = step(0.0, d.x) * step(d.x, 1.0) * step(0.0, d.y) * step(d.y, 1.0);
+                    return vec4(texture2D(sTex, (uTex * vec4(uv, 0.0, 1.0)).xy).rgb * inside, inside);
+                }
                 void main() {
                     gl_FragColor = 0.25 * (at(vUv + vec2(-uStep, -uStep)) + at(vUv + vec2(uStep, -uStep))
                                          + at(vUv + vec2(-uStep, uStep)) + at(vUv + vec2(uStep, uStep)));
-                    gl_FragColor.a = 1.0;
                 }
             """
             const val PASS2 = """
                 precision highp float;
                 varying vec2 vUv;
                 uniform sampler2D sTex;
-                void main() { gl_FragColor = vec4(texture2D(sTex, vUv).rgb, 1.0); }
+                void main() { gl_FragColor = texture2D(sTex, vUv); }
             """
         }
     }

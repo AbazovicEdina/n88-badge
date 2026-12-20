@@ -27,7 +27,9 @@ class AviMjpegWriter(
     private val out = RandomAccessFile(file, "rw")
     private val index = ArrayList<IntArray>()  // (offset relative to the 'movi' fourcc, size)
     private var moviBytes = 4L                   // the 'movi' fourcc itself
-    private var maxFrame = 0
+    /** Size of the largest frame so far. */
+    var maxFrame = 0
+        private set
     private var finished = false
 
     init {

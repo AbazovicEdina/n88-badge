@@ -45,6 +45,7 @@ import dev.n88badge.app.ui.playlist.PlaylistScreen
 import dev.n88badge.app.ui.playlist.PreviewScreen
 import dev.n88badge.app.ui.playlists.PlaylistsScreen
 import dev.n88badge.app.ui.settings.BadgeSettingsScreen
+import dev.n88badge.app.ui.settings.PrivacyScreen
 import dev.n88badge.app.ui.settings.SettingsScreen
 import dev.n88badge.app.ui.settings.TapeSettingsScreen
 import dev.n88badge.app.ui.sync.SyncScreen
@@ -69,6 +70,7 @@ sealed interface Route {
     data object Sync : Route
     data object BadgeSettings : Route
     data object TapeSettings : Route
+    data object Privacy : Route
 
     fun encode(): String = when (this) {
         Playlists -> "playlists"
@@ -86,6 +88,7 @@ sealed interface Route {
         Sync -> "sync"
         BadgeSettings -> "badge-settings"
         TapeSettings -> "tape-settings"
+        Privacy -> "privacy"
     }
 
     companion object {
@@ -95,6 +98,7 @@ sealed interface Route {
             s == "sync" -> Sync
             s == "badge-settings" -> BadgeSettings
             s == "tape-settings" -> TapeSettings
+            s == "privacy" -> Privacy
             s.startsWith("playlist:") -> Playlist(s.substringAfter(':').toLong())
             s.startsWith("preview:") -> Preview(s.substringAfter(':').toLong())
             s.startsWith("photo:") -> Photo(s.substringAfter(':').toLong())
@@ -183,4 +187,5 @@ private fun Screen(route: Route) = when (route) {
     Route.Sync -> SyncScreen()
     Route.BadgeSettings -> BadgeSettingsScreen()
     Route.TapeSettings -> TapeSettingsScreen()
+    Route.Privacy -> PrivacyScreen()
 }

@@ -153,6 +153,11 @@ fun SettingsScreen() {
         }
         Hint(stringResource(R.string.badge_settings_hint))
 
+        SectionTitle(stringResource(R.string.about_app))
+        PaperCard(padding = 0.dp) {
+            SettingRow(AppIcons.Lock, stringResource(R.string.privacy), stringResource(R.string.privacy_row), onClick = { nav.go(Route.Privacy) })
+        }
+
         Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Hint(stringResource(R.string.version, BuildConfig.VERSION_NAME), textAlign = TextAlign.Center)
             Hint(stringResource(R.string.credits), textAlign = TextAlign.Center)

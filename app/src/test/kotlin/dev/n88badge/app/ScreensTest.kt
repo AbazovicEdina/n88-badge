@@ -155,7 +155,8 @@ abstract class SizePictures(firstNumber: Int, private val width: Int, private va
 
         tap("Einstellungen"); capture("$m-settings")
         tap("Eigene Farbe"); capture("$m-mix"); compose.onNodeWithText("Abbrechen").performClick(); settle()
-        open("N88"); capture("$m-badge-settings")
+        open("N88"); capture("$m-badge-settings"); back()
+        open("Datenschutz"); capture("$m-privacy")
     }
 }
 
@@ -509,6 +510,7 @@ abstract class ScreenPictures(firstNumber: Int = 0) {
             capture("$m-settings")
             scrollDown(); capture("$m-settings-down")
             open("N88"); capture("$m-badge-settings"); back()
+            open("Datenschutz"); capture("$m-privacy"); scrollDown(); capture("$m-privacy-down"); back()
             open("Washi-Tape"); open("Punkte")
             compose.onNode(hasContentDescription("Rosé")).performClick(); settle()
             capture("$m-tape")

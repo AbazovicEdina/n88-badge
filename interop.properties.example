@@ -1,0 +1,5 @@
+# Copy to interop.properties (ignored by Git) and fill in the values.
+# The badge only accepts commands after RCSP authentication, which uses the Bluetooth E1 function
+# with a fixed key and address set by the chip vendor. They are not part of this repository.
+rcsp.key=<32 hex digits>
+rcsp.address=<12 hex digits>

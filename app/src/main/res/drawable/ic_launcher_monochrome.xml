@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon: the badge's rim and the heart as one shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M54,27a27,27 0,1 1,0 54a27,27 0,1 1,0 -54zM54,31.5a22.5,22.5 0,1 0,0 45a22.5,22.5 0,1 0,0 -45z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M54,64.5L45.3,56C42.9,53.6 42.9,49.8 45.3,47.4C47.6,45.1 51.3,45.2 53.5,47.5L54,48L54.5,47.5C56.7,45.2 60.4,45.1 62.7,47.4C65.1,49.8 65.1,53.6 62.7,56Z" />
+</vector>

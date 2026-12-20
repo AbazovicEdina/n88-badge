@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">N88</string>
+
+    <!-- common -->
+    <string name="done">Fertig</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="back">Zurück</string>
+    <string name="settings">Einstellungen</string>
+    <string name="more">Mehr</string>
+
+    <!-- playlists -->
+    <string name="playlists_title">Playlists</string>
+    <string name="playlists_empty">Noch keine Playlist. Tipp auf „Neue Playlist“ und such ein paar Fotos aus.</string>
+    <string name="new_playlist">Neue Playlist</string>
+    <string name="new_playlist_name">Neue Playlist</string>
+    <string name="on_badge">Auf dem Badge</string>
+    <string name="stub_empty">Noch leer</string>
+
+    <!-- playlist -->
+    <string name="playlist_empty">Noch leer. Füg Fotos oder Videos hinzu.</string>
+    <plurals name="playlists">
+        <item quantity="one">1 Playlist</item>
+        <item quantity="other">%1$d Playlists</item>
+    </plurals>
+    <plurals name="photos">
+        <item quantity="one">1&#160;Foto</item>
+        <item quantity="other">%1$d&#160;Fotos</item>
+    </plurals>
+    <plurals name="videos">
+        <item quantity="one">1&#160;Video</item>
+        <item quantity="other">%1$d&#160;Videos</item>
+    </plurals>
+    <string name="space_title">Platz</string>
+    <string name="order">Reihenfolge</string>
+    <string name="space_room">Platz: %1$s</string>
+    <string name="space_unknown">Wie viel frei ist, zeigt die Badge-Seite nach „Aktualisieren“.</string>
+    <string name="space_fits">Passt aufs Badge. Senden dauert %1$s</string>
+    <string name="space_too_big">Passt nicht ganz. Beim Hochladen fragt die App, welcher Clip weg darf.</string>
+    <string name="space_mixed_hint">Neben Videos braucht jede Foto-Sekunde so viel Platz wie Video.</string>
+    <string name="shorten_photos">Fotos auf %1$d&#160;Sek. kürzen</string>
+    <string name="add_media">Fotos oder Videos</string>
+    <string name="item_photo">Foto</string>
+    <string name="item_video">Video</string>
+    <string name="seconds_short">%1$d&#160;Sek.</string>
+    <string name="to_badge">Aufs Badge</string>
+    <string name="motion">Bewegung</string>
+    <string name="motion_calm">Ruhig</string>
+    <string name="motion_normal">Normal</string>
+    <string name="motion_fast">Schnell</string>
+    <string name="motion_calm_hint">Ruhige Szenen, am schärfsten.</string>
+    <string name="motion_normal_hint">Für die meisten Videos.</string>
+    <string name="motion_fast_hint">Schnelle Bewegung, etwas weicher.</string>
+    <string name="motion_all">Gilt für alle Videos hier.</string>
+    <string name="rename">Umbenennen</string>
+    <string name="discard_changes">Änderungen verwerfen</string>
+    <string name="changes_discarded">Änderungen verworfen</string>
+    <string name="delete_playlist">Playlist löschen</string>
+    <string name="delete">Löschen</string>
+    <string name="keep">Behalten</string>
+    <string name="name">Name</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="remove">Entfernen</string>
+    <string name="reorder_handle">Zum Verschieben ziehen</string>
+
+    <!-- photo editor -->
+    <string name="photo_hint">Ziehen verschiebt, zwei Finger zoomen.</string>
+    <string name="zoom">Zoom</string>
+    <string name="center">Zentrieren</string>
+    <string name="duration">Dauer</string>
+    <string name="still">Bleibt stehen</string>
+    <string name="still_hint">Ein einzelnes Foto bleibt einfach stehen, ohne Dauer.</string>
+    <string name="shorter">Kürzer</string>
+    <string name="longer">Länger</string>
+    <string name="photo_preview">Vorschau, so wie das Badge es zeigt</string>
+    <string name="photo_cost">Braucht ≈&#160;%1$s</string>
+
+    <!-- video editor -->
+    <string name="video_part">Ausschnitt</string>
+    <string name="video_part_range">Ausschnitt von %1$s bis %2$s</string>
+    <string name="seconds_decimal">%1$s&#160;Sek.</string>
+    <string name="video_cost">Braucht ≈&#160;%1$s auf dem Badge.</string>
+
+    <!-- welcome -->
+    <string name="welcome_title">Hallo!</string>
+    <string name="welcome_body">Stell Fotos und Videos zusammen. Die App macht daraus einen Clip, der auf deinem Badge immer wieder läuft.</string>
+    <string name="welcome_later">Später</string>
+
+    <!-- badge -->
+    <string name="badge_not_paired">Noch nicht verbunden.</string>
+    <string name="badge_pair_step1">Badge einschalten.</string>
+    <string name="badge_pair_step2">Kurz die Bluetooth-Taste drücken, bis der QR-Code oder das Kopplungsbild erscheint.</string>
+    <string name="badge_pair">Badge verbinden</string>
+    <string name="badge_pair_again">Anderes Badge verbinden</string>
+    <string name="badge_refresh">Aktualisieren</string>
+    <string name="badge_unknown">Tippe auf „Aktualisieren“, um zu sehen, was drauf ist.</string>
+    <string name="badge_free_at">Stand %1$s</string>
+    <string name="seen_today">heute, %1$s</string>
+    <string name="badge_used">Playlists: %1$s</string>
+    <string name="badge_on_it">Auf dem Badge</string>
+    <string name="badge_empty">Keine Clips.</string>
+    <string name="badge_from_app">Aus der App</string>
+    <string name="badge_from_before">Clip von früher</string>
+    <string name="badge_from_before_short">Nicht aus der App</string>
+    <string name="badge_clip_from">Clip vom %1$s</string>
+    <string name="badge_language">Sprache am Badge</string>
+    <string name="badge_language_hint">Nur für die Menüs am Badge. Gilt ab der nächsten Verbindung.</string>
+    <string name="language_english">Englisch</string>
+    <string name="language_german">Deutsch</string>
+    <string name="delete_clip_title">Clip löschen?</string>
+    <string name="delete_clip_body">„%1$s“ verschwindet vom Badge. Playlists in der App bleiben.</string>
+
+    <!-- connection sheet -->
+    <string name="press_button">Drück am Badge kurz die Bluetooth-Taste.</string>
+    <string name="press_button_hint">Sobald QR-Code oder Kopplungsbild zu sehen sind, geht es los.</string>
+    <string name="connecting">Verbinde …</string>
+    <string name="reading">Schaue nach, was drauf ist …</string>
+    <string name="deleting">Lösche …</string>
+    <string name="transferring">Übertrage …</string>
+    <string name="permission_needed">Ohne Bluetooth-Erlaubnis findet die App das Badge nicht.</string>
+
+    <!-- problems -->
+    <string name="problem_bluetooth_off">Bluetooth ist aus.</string>
+    <string name="problem_not_found">Badge nicht gefunden. Zeigt es den QR-Code oder das Kopplungsbild?</string>
+    <string name="problem_not_connected">Verbinden hat nicht geklappt. Versuch es gleich nochmal.</string>
+    <string name="problem_refused">Das Badge hat abgelehnt. Versuch es gleich nochmal.</string>
+    <string name="problem_no_space">Zu wenig Platz auf dem Badge. Kürz ein Video oder lass eine Playlist weg.</string>
+    <string name="problem_failed">Das hat nicht geklappt.</string>
+    <string name="problem_not_configured">Die App ist noch nicht fertig eingerichtet.</string>
+
+    <!-- upload -->
+    <string name="upload_title">Aufs Badge</string>
+    <string name="upload_rendering">Clip erstellen</string>
+    <string name="upload_connected">Verbunden</string>
+    <string name="upload_transfer">Übertragen</string>
+    <string name="upload_done_note">Fertig! Jetzt einmal am Badge drücken.</string>
+    <string name="upload_choose_title">Zu wenig Platz</string>
+    <string name="upload_choose_body">Es fehlen ≈&#160;%1$s. Welcher Clip darf weg?</string>
+    <string name="upload_choose_hint">Gelöschte Clips sind am Badge weg. Playlists in der App bleiben.</string>
+    <string name="left_seconds">noch ≈&#160;%1$d&#160;Sek.</string>
+    <string name="left_minutes" tools:ignore="PluralsCandidate">noch ≈&#160;%1$d&#160;Min.</string>
+    <string name="about_seconds">≈&#160;%1$d&#160;Sek.</string>
+    <string name="about_minutes" tools:ignore="PluralsCandidate">≈&#160;%1$d&#160;Min.</string>
+    <string name="upload_choose_delete">Löschen und weiter</string>
+    <string name="try_again">Nochmal</string>
+
+    <!-- settings -->
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="font_size_hint">Die Schriftgröße folgt deinem Handy.</string>
+    <string name="about_app">Über die App</string>
+    <string name="privacy">Datenschutz</string>
+    <string name="privacy_row">Was die App sieht und was nicht</string>
+    <string name="privacy_way">Vom Handy aufs Badge.\nSonst nirgendwohin.</string>
+    <string name="privacy_sees">Was die App sieht</string>
+    <string name="privacy_sees_body">Nur Fotos und Videos, die du auswählst. Aufs Badge gehen nur die fertigen Clips.</string>
+    <string name="privacy_none">Was es hier nicht gibt</string>
+    <string name="privacy_no_internet">Internet</string>
+    <string name="privacy_no_account">Konto</string>
+    <string name="privacy_no_ads">Werbung</string>
+    <string name="privacy_no_statistics">Statistik</string>
+    <string name="privacy_permissions">Berechtigungen</string>
+    <string name="privacy_permissions_list">Geräte in der Nähe, Benachrichtigungen</string>
+    <string name="privacy_details">Ganz genau nachlesen</string>
+    <string name="privacy_details_where">Öffnet GitHub im Browser</string>
+    <string name="privacy_bluetooth">Bluetooth zum Badge ist nicht verschlüsselt.</string>
+    <string name="version">Version %1$s</string>
+    <string name="credits">Schriften: Fraunces, DM Sans und Caveat (SIL Open Font License 1.1). Symbole: Material Icons (Apache License 2.0).</string>
+    <string name="item_gif">GIF</string>
+    <string name="badge_default_name">N88</string>
+    <string name="line_not_paired">Noch kein Badge verbunden</string>
+    <string name="battery_label">Akku</string>
+    <string name="battery_level">%1$d&#160;%%</string>
+    <string name="battery_low_level">%1$d&#160;%% · schwach</string>
+    <string name="battery_at">%1$d&#160;%% Akku</string>
+    <string name="battery_low">Akku schwach. Lade das Badge am besten, bevor du hochlädst.</string>
+    <string name="cover">Titelbild</string>
+    <string name="color">Farbe</string>
+    <string name="color_title">Farbe des Tickets</string>
+    <string name="color_kraft">Kraftpapier</string>
+    <string name="accent">Akzentfarbe</string>
+    <string name="ink">Schrift auf der Akzentfarbe</string>
+    <string name="ink_auto">Auto</string>
+    <string name="ink_white">Weiß</string>
+    <string name="ink_black">Schwarz</string>
+    <string name="ink_hard">Auf dieser Farbe schwer zu lesen.</string>
+    <string name="color_own">Eigene Farbe</string>
+    <string name="color_code">Farbcode</string>
+    <string name="color_hue">Farbton</string>
+    <string name="color_strength">Sättigung und Helligkeit</string>
+    <string name="color_stronger">Kräftiger</string>
+    <string name="color_paler">Blasser</string>
+    <string name="color_brighter">Heller</string>
+    <string name="color_darker">Dunkler</string>
+    <string name="tape">Washi-Tape</string>
+    <string name="look">Aussehen</string>
+    <string name="tape_pattern">Muster</string>
+    <string name="tape_preview">So klebt dein Tape.</string>
+    <string name="tape_sage">Salbei</string>
+    <string name="tape_sand">Sand</string>
+    <string name="tape_rose">Rosé</string>
+    <string name="tape_plum">Pflaume</string>
+    <string name="tape_sky">Himmel</string>
+    <string name="tape_butter">Butter</string>
+    <string name="icon_row">Bild auswählen</string>
+    <string name="badge_menus">Menüsprache · %1$s</string>
+    <string name="tape_plain">Uni</string>
+    <string name="tape_stripes">Streifen</string>
+    <string name="tape_dots">Punkte</string>
+    <string name="badge_section">Badge</string>
+    <string name="badge_settings_title">Badge-Einstellungen</string>
+    <string name="badge_settings_hint">Name, Bild und Sprache ändern oder ein anderes Badge verbinden.</string>
+    <string name="badge_name">Name fürs Badge</string>
+    <string name="badge_name_none">Kein eigener Name</string>
+    <string name="badge_name_hint">Steht auf der Startseite.</string>
+    <string name="save">Speichern</string>
+    <string name="use">Übernehmen</string>
+    <string name="badge_picture">Bild fürs Badge</string>
+    <string name="badge_picture_seoul">Seoul</string>
+    <string name="badge_picture_cover">Titelbild</string>
+    <string name="badge_picture_own">Eigenes</string>
+    <string name="badge_picture_hint">Nur in der App, nicht auf dem Badge selbst.</string>
+    <string name="badge_picture_cover_hint">Zeigt das Titelbild der Playlist, die gerade drauf ist.</string>
+    <string name="badge_picture_change">Anderes Bild wählen</string>
+    <string name="badge_picture_saved">Bild gespeichert.</string>
+    <string name="editor_position" tools:ignore="PluralsCandidate">%1$s · %2$d von %3$d</string>
+    <string name="video_hint">Ziehen verschiebt, zwei Finger zoomen.\nFürs Titelbild an der Stelle anhalten.</string>
+    <string name="cover_set_here">Als Titelbild</string>
+    <string name="cover_saved">Titelbild gespeichert.</string>
+    <string name="cover_failed">Das Bild ließ sich nicht verwenden.</string>
+    <string name="cover_choose">Titelbild wählen</string>
+    <string name="cover_reset">Titelbild zurücksetzen</string>
+    <string name="select">Auswählen</string>
+    <string name="select_all">Alle</string>
+    <string name="select_none">Keine</string>
+    <plurals name="selected_count">
+        <item quantity="one">1 ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <string name="icon_title">App-Symbol</string>
+    <string name="icon_own">Eigenes Symbol</string>
+    <string name="icon_hint">Der Kreis zeigt, was sicher zu sehen ist. Je nach Startbildschirm ist das Symbol rund oder abgerundet eckig.</string>
+    <string name="icon_pin">Auf den Startbildschirm</string>
+    <string name="icon_requested">Bestätige die Verknüpfung auf dem Startbildschirm.</string>
+    <string name="icon_updated">Das Bild der Verknüpfung ist geändert.</string>
+    <string name="icon_unsupported">Dein Startbildschirm kann keine Verknüpfungen anlegen.</string>
+    <string name="icon_failed">Das Bild ließ sich nicht verwenden.</string>
+    <string name="upload_leave_ok">Du kannst die App ruhig verlassen. Das Hochladen läuft weiter.</string>
+    <string name="notify_channel_progress">Hochladen</string>
+    <string name="notify_channel_button">Taste am Badge drücken</string>
+    <string name="notify_channel_done">Hochladen fertig</string>
+    <string name="notify_rendering">Clip wird erstellt</string>
+    <string name="notify_searching">Badge suchen</string>
+    <string name="notify_transfer">Aufs Badge übertragen</string>
+    <string name="notify_leave_ok">Läuft weiter, auch ohne die App.</string>
+    <string name="notify_choose">Zu wenig Platz</string>
+    <string name="notify_choose_text">Tippe, um zu wählen, welcher Clip weg darf.</string>
+    <string name="notify_done">Clip ist auf dem Badge</string>
+    <string name="notify_failed">Hochladen hat nicht geklappt</string>
+    <string name="notify_failed_text">Tippe, um es noch einmal zu versuchen.</string>
+    <string name="video_play">Abspielen</string>
+    <string name="video_pause">Anhalten</string>
+    <string name="video_restart">Von vorn</string>
+    <string name="preview">Vorschau</string>
+    <string name="preview_open">Vorschau abspielen</string>
+    <string name="preview_position">Stelle in der Playlist</string>
+    <string name="preview_making">Vorschau wird erstellt …</string>
+    <string name="preview_failed">Das hat nicht geklappt. Vielleicht lässt sich ein Video nicht lesen.</string>
+    <string name="fill_title">Rand</string>
+    <string name="fill_blur">Verschwommen</string>
+    <string name="fill_black">Schwarz</string>
+    <string name="fill_white">Weiß</string>
+    <string name="fill_sage">Salbei</string>
+    <string name="fill_pine">Dunkelgrün</string>
+    <string name="fill_plum">Pflaume</string>
+    <string name="problem_media_missing">Ein Foto oder Video fehlt in deiner Galerie. Entfern es in der Playlist.</string>
+    <string name="on_badge_changed">Geändert</string>
+    <string name="to_badge_update">Aktualisieren</string>
+    <string name="to_badge_again">Nochmal senden</string>
+    <string name="sync_hint">Alles mit Haken ist danach auf dem Badge.</string>
+    <string name="search">Suchen</string>
+    <string name="search_hint">Playlist suchen</string>
+    <string name="search_close">Suche schließen</string>
+    <string name="search_none">Nichts gefunden.</string>
+    <string name="folder_all">Alle</string>
+    <string name="folder_more">Mehr</string>
+    <string name="folder_more_label">Alle Ordner zeigen</string>
+    <string name="folders_title">Ordner</string>
+    <string name="folder_new_title">Neuer Ordner</string>
+    <string name="folder_edit">Ordner bearbeiten</string>
+    <string name="folder_example">Simp Nr. 1</string>
+    <string name="folder_delete">Ordner löschen</string>
+    <string name="folder_delete_hint">Die Playlists darin bleiben.</string>
+    <string name="folder_empty">Noch nichts in diesem Ordner.</string>
+    <string name="folder_move">In Ordner</string>
+    <string name="folder_none">Ohne Ordner</string>
+    <string name="sync_add">Kommt drauf</string>
+    <string name="sync_update">Wird aktualisiert</string>
+    <string name="sync_stays">Bleibt</string>
+    <string name="sync_stays_old">Alte Version bleibt</string>
+    <string name="sync_new">Neue Version</string>
+    <string name="sync_old">Alte behalten</string>
+    <string name="sync_off">Nicht drauf</string>
+    <string name="sync_delete">Wird gelöscht</string>
+    <string name="sync_deleted">Gelöscht</string>
+    <string name="sync_others">Andere Clips</string>
+    <string name="sync_other_hint">nicht aus der App</string>
+    <string name="sync_apply">Badge aktualisieren</string>
+    <string name="sync_nothing">Nichts zu ändern</string>
+    <plurals name="sync_added">
+        <item quantity="one">%1$d kommt drauf</item>
+        <item quantity="other">%1$d kommen drauf</item>
+    </plurals>
+    <plurals name="sync_updated">
+        <item quantity="one">%1$d wird aktualisiert</item>
+        <item quantity="other">%1$d werden aktualisiert</item>
+    </plurals>
+    <plurals name="sync_removed">
+        <item quantity="one">%1$d wird gelöscht</item>
+        <item quantity="other">%1$d werden gelöscht</item>
+    </plurals>
+    <string name="sync_confirm_title">Clips anderer Apps löschen?</string>
+    <plurals name="sync_confirm_body">
+        <item quantity="one">%1$d Clip, der nicht aus der App stammt, wird vom Badge gelöscht. Die App kann ihn nicht zurückholen.</item>
+        <item quantity="other">%1$d Clips, die nicht aus der App stammen, werden vom Badge gelöscht. Die App kann sie nicht zurückholen.</item>
+    </plurals>
+    <string name="sync_confirm_yes">Löschen</string>
+    <string name="space_after">Danach %1$s frei</string>
+    <string name="space_now">Jetzt %1$s frei</string>
+    <string name="space_time">Senden dauert %1$s</string>
+    <string name="space_missing">Es fehlen ≈&#160;%1$s. Hake etwas ab.</string>
+    <string name="space_maybe">Es fehlen vielleicht ≈&#160;%1$s. Wie viel die anderen Clips frei machen, zeigt sich beim Senden.</string>
+    <string name="sync_waiting">Wartet</string>
+    <string name="sync_rendering">Wird vorbereitet · %1$d %%</string>
+    <string name="sync_button">Wartet auf die Bluetooth-Taste</string>
+    <string name="sync_connecting">Verbindet …</string>
+    <string name="sync_sending">Wird gesendet · %1$d %%</string>
+    <string name="sync_choosing">Wartet auf deine Wahl</string>
+    <string name="sync_sent">Gesendet</string>
+    <string name="sync_not_sent">Nicht gesendet</string>
+    <string name="note_on_badge">Drauf · %1$s</string>
+    <string name="note_nothing">Noch nichts drauf</string>
+    <string name="note_free">%1$s frei</string>
+    <string name="note_unknown">Platz noch unbekannt</string>
+    <plurals name="missing_items">
+        <item quantity="one">In deiner Galerie fehlt ein Foto oder Video.</item>
+        <item quantity="other">In deiner Galerie fehlen %1$d Fotos oder Videos.</item>
+    </plurals>
+    <string name="missing_hint">Gelöscht oder nicht mehr freigegeben. Ohne sie lässt sich die Playlist nicht senden.</string>
+    <string name="missing_remove">Fehlende entfernen</string>
+    <string name="item_missing">Fehlt in der Galerie</string>
+    <string name="undo">Rückgängig</string>
+    <string name="removed_photo">Foto entfernt</string>
+    <string name="removed_video">Video entfernt</string>
+    <string name="removed_items" tools:ignore="PluralsCandidate">%1$d entfernt</string>
+    <string name="playlist_deleted">„%1$s“ gelöscht</string>
+    <string name="duplicate">Kopie anlegen</string>
+    <string name="copy_name">%1$s (Kopie)</string>
+</resources>

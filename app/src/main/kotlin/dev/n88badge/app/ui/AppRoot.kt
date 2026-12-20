@@ -2,9 +2,14 @@ package dev.n88badge.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -141,12 +146,15 @@ fun AppRoot() {
         LocalNavigator provides nav, LocalSnackbar provides snackbar, LocalBottomArea provides bottom, LocalTape provides TapeStyle(tape, tapeColor),
     ) {
         Surface(Modifier.fillMaxSize()) {
-            // system bars, cutout and keyboard are kept clear here, once for every screen
-            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            // first start: welcome until a badge is paired or the user skips it
+            val welcome = welcomeDone == false && address == null
+            // system bars, cutout and keyboard are kept clear here, once for every screen; only the
+            // picture of the welcome screen reaches up behind the status bar
+            val free = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            Box(Modifier.fillMaxSize().then(if (welcome) Modifier.windowInsetsPadding(free) else Modifier.safeDrawingPadding())) {
                 when {
                     welcomeDone == null -> Unit
-                    // first start: welcome until a badge is paired or the user skips it
-                    welcomeDone == false && address == null -> WelcomeScreen()
+                    welcome -> WelcomeScreen()
                     else -> saved.SaveableStateProvider(nav.entry) { Screen(nav.current) }
                 }
                 // just above the main buttons, on the same margins (the message itself keeps 12 dp around it)

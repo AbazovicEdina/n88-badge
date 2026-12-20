@@ -159,6 +159,28 @@ abstract class SizePictures(firstNumber: Int, private val width: Int, private va
     }
 }
 
+/** The first screen on different phones and text sizes, then the same steps on the badge's page. */
+class WelcomeScreensTest : ScreenPictures(firstNumber = 160) {
+    @Test
+    fun screens() {
+        for ((size, fontScale, theme) in listOf(
+            Triple("w384dp-h832dp", 1f, ThemeMode.LIGHT), Triple("w384dp-h832dp", 1f, ThemeMode.DARK),
+            Triple("w384dp-h832dp", 1.3f, ThemeMode.LIGHT), Triple("w412dp-h892dp", 2f, ThemeMode.LIGHT),
+            Triple("w320dp-h640dp", 1f, ThemeMode.LIGHT),
+        )) {
+            runBlocking { app.settings.setTheme(theme) }
+            RuntimeEnvironment.setQualifiers("$size-xhdpi")
+            RuntimeEnvironment.setFontScale(fontScale)
+            compose.activityRule.scenario.recreate()
+            settle { compose.onAllNodesWithText("Hallo!").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Badge verbinden").assertIsDisplayed()
+            capture("welcome-$size-x$fontScale-${theme.name.lowercase()}")
+        }
+        compose.onNodeWithText("Später").performClick(); settle()
+        open("N88"); capture("welcome-badge-page")
+    }
+}
+
 /** Nothing on the badge yet, and an own accent colour. */
 class EmptyBadgeScreensTest : ScreenPictures(firstNumber = 130) {
     @Test

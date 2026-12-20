@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -92,7 +93,7 @@ fun BadgeScreen() {
     ) {
         if (address == null) {
             Hint(stringResource(R.string.badge_not_paired))
-            PairSteps()
+            PaperCard { PairSteps() }
             return@PaperScreen
         }
         val s = state
@@ -156,18 +157,19 @@ private fun BatteryLevel(level: Int, low: Boolean) {
     }
 }
 
-/** The two steps to make the badge reachable, as a numbered card. */
+/** The two steps to make the badge reachable, numbered. */
 @Composable
 fun PairSteps() {
-    PaperCard {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            listOf(R.string.badge_pair_step1, R.string.badge_pair_step2).forEachIndexed { i, text ->
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.size(28.dp).clip(CircleShape).background(N88.paper.kraft), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", style = MaterialTheme.typography.titleSmall, color = N88.paper.onKraft)
-                    }
-                    Text(stringResource(text), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(top = 2.dp))
+    // the number and the first line of its text share one middle, and the circle grows with the text
+    val line = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
+    val circle = maxOf(28.dp, line + 6.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        listOf(R.string.badge_pair_step1, R.string.badge_pair_step2).forEachIndexed { i, text ->
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+                Box(Modifier.size(circle).clip(CircleShape).background(N88.paper.kraft), contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", style = MaterialTheme.typography.titleSmall, color = N88.paper.onKraft)
                 }
+                Text(stringResource(text), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(top = (circle - line) / 2))
             }
         }
     }

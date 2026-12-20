@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">N88</string>
     <string name="placeholder_title">Bald geht\'s los</string>
     <string name="placeholder_body">Hier kommen deine Playlists hin.</string>
+
+    <!-- common -->
+    <string name="cancel">Abbrechen</string>
+
+    <!-- connection sheet -->
+    <string name="press_button">Drück am Badge kurz die Bluetooth-Taste.</string>
+    <string name="press_button_hint">Sobald QR-Code oder Kopplungsbild zu sehen sind, geht es los.</string>
+
+    <!-- upload -->
+    <string name="upload_done_note">Fertig! Jetzt einmal am Badge drücken.</string>
+
+    <!-- settings -->
+    <string name="notify_channel_progress">Hochladen</string>
+    <string name="notify_channel_button">Taste am Badge drücken</string>
+    <string name="notify_channel_done">Hochladen fertig</string>
+    <string name="notify_rendering">Clip wird erstellt</string>
+    <string name="notify_searching">Badge suchen</string>
+    <string name="notify_transfer">Aufs Badge übertragen</string>
+    <string name="notify_leave_ok">Läuft weiter, auch ohne die App.</string>
+    <string name="notify_choose">Zu wenig Platz</string>
+    <string name="notify_choose_text">Tippe, um zu wählen, welcher Clip weg darf.</string>
+    <string name="notify_done">Clip ist auf dem Badge</string>
+    <string name="notify_failed">Hochladen hat nicht geklappt</string>
+    <string name="notify_failed_text">Tippe, um es noch einmal zu versuchen.</string>
 </resources>

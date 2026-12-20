@@ -43,6 +43,27 @@ class MediaTest {
         assertEquals(0, out.length() % 2)
     }
 
+    @Test fun readerGivesBackEveryFrameAndItsTime() {
+        val frame = firstFrame()
+        val odd = frame + byteArrayOf(0)
+        val out = File.createTempFile("read", ".avi").apply { deleteOnExit() }
+        AviMjpegWriter(out, rate = 12, scale = 1).apply { addFrame(odd); repeat(23) { addFrame(frame) }; finish() }
+        val clip = AviMjpegReader(out)
+        assertEquals(24, clip.frameCount)
+        assertEquals(2_000, clip.lengthMs)
+        assertArrayEquals(odd, clip.frame(0))
+        assertArrayEquals(frame, clip.frame(1))
+        assertArrayEquals(frame, clip.frame(23))
+        assertEquals(listOf(0, 0, 1, 12, 23, 23), listOf(0L, 83, 84, 1_000, 1_999, 9_000).map(clip::frameAt))
+    }
+
+    @Test fun readerKnowsSlowPhotoClips() {
+        val clip = AviMjpegReader(File(javaClass.getResource("/ref_1per5s.avi")!!.toURI()))
+        assertEquals(clip.frameCount * 5_000L, clip.lengthMs)
+        assertEquals(1, clip.frameAt(5_000))
+        assertArrayEquals(AviMjpegWriter.readFrames(resource("ref_1per5s.avi"))[1], clip.frame(1))
+    }
+
     @Test fun referenceFramesPassTheCheck() {
         for (name in listOf("ref_24fps.avi", "ref_1per5s.avi")) {
             AviMjpegWriter.readFrames(resource(name)).forEachIndexed { i, f -> assertNull("$name frame $i", JpegCheck.badgeProblem(f)) }

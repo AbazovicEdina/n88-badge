@@ -335,18 +335,23 @@ private fun PartPlayer(
     AndroidView(
         factory = { view },
         modifier = Modifier.fillMaxSize().onSizeChanged { s -> sidePx = s.width },
-        update = { v ->
-            if (sidePx > 0) {
-                // the view stretches the video over its square; scale and move it to the crop instead
-                val (left, top, side) = crop.visibleSquare(frame.width, frame.height)
-                val k = sidePx / side
-                v.setTransform(Matrix().apply {
-                    setScale(frame.width * k / sidePx, frame.height * k / sidePx)
-                    postTranslate(-left * k, -top * k)
-                })
-            }
-        },
+        update = { v -> if (sidePx > 0) v.showCrop(crop, frame.width, frame.height, sidePx) },
     )
+}
+
+/**
+ * The view stretches the [width] × [height] video over its square of [sidePx] pixels; this scales and
+ * moves it to the [crop] instead.
+ */
+internal fun TextureView.showCrop(crop: Crop, width: Int, height: Int, sidePx: Int) {
+    val (left, top, side) = crop.visibleSquare(width, height)
+    val k = sidePx / side
+    setTransform(Matrix().apply {
+        setScale(width * k / sidePx, height * k / sidePx)
+        postTranslate(-left * k, -top * k)
+    })
+    // the transform only counts when the view is drawn again; a paused video has no next picture to do that
+    invalidate()
 }
 
 /**

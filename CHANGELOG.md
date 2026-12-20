@@ -99,6 +99,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - Pausing a video and playing it again goes on where it stopped.
+- A paused video can be moved and zoomed in its editor.
 - No frame is larger than 32,000 bytes; larger ones probably caused a short picture fault on the badge.
 - The badge no longer ends the connection while the app asks which clip may go.
 - Colour rows fit on one line on common phone widths.

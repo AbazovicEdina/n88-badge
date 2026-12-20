@@ -44,6 +44,7 @@
     <string name="add_media">Fotos oder Videos</string>
     <string name="item_photo">Foto</string>
     <string name="item_video">Video</string>
+    <string name="seconds_short">%1$d&#160;Sek.</string>
     <string name="to_badge">Aufs Badge</string>
     <string name="motion">Bewegung</string>
     <string name="motion_calm">Ruhig</string>
@@ -64,11 +65,20 @@
     <string name="reorder_handle">Zum Verschieben ziehen</string>
 
     <!-- photo editor -->
+    <string name="photo_hint">Ziehen verschiebt, zwei Finger zoomen.</string>
     <string name="zoom">Zoom</string>
+    <string name="duration">Dauer</string>
     <string name="still">Bleibt stehen</string>
+    <string name="still_hint">Ein einzelnes Foto bleibt einfach stehen, ohne Dauer.</string>
+    <string name="shorter">Kürzer</string>
+    <string name="longer">Länger</string>
     <string name="photo_preview">Vorschau, so wie das Badge es zeigt</string>
+    <string name="photo_cost">Braucht ≈&#160;%1$s</string>
 
     <!-- video editor -->
+    <string name="video_part">Ausschnitt</string>
+    <string name="video_part_range">Ausschnitt von %1$s bis %2$s</string>
+    <string name="seconds_decimal">%1$s&#160;Sek.</string>
     <string name="video_cost">Braucht ≈&#160;%1$s auf dem Badge.</string>
 
     <!-- badge -->
@@ -108,6 +118,7 @@
     <string name="battery_level">%1$d&#160;%%</string>
     <string name="battery_low_level">%1$d&#160;%% · schwach</string>
     <string name="battery_low">Akku schwach. Lade das Badge am besten, bevor du hochlädst.</string>
+    <string name="cover">Titelbild</string>
     <string name="color">Farbe</string>
     <string name="color_title">Farbe des Tickets</string>
     <string name="color_kraft">Kraftpapier</string>
@@ -121,7 +132,13 @@
     <string name="color_darker">Dunkler</string>
     <string name="save">Speichern</string>
     <string name="use">Übernehmen</string>
+    <string name="badge_picture">Bild fürs Badge</string>
+    <string name="badge_picture_saved">Bild gespeichert.</string>
+    <string name="editor_position" tools:ignore="PluralsCandidate">%1$s · %2$d von %3$d</string>
+    <string name="video_hint">Ziehen verschiebt, zwei Finger zoomen.\nFürs Titelbild an der Stelle anhalten.</string>
     <string name="cover_set_here">Als Titelbild</string>
+    <string name="cover_saved">Titelbild gespeichert.</string>
+    <string name="cover_failed">Das Bild ließ sich nicht verwenden.</string>
     <string name="cover_choose">Titelbild wählen</string>
     <string name="cover_reset">Titelbild zurücksetzen</string>
     <string name="select">Auswählen</string>
@@ -131,6 +148,13 @@
         <item quantity="one">1 ausgewählt</item>
         <item quantity="other">%1$d ausgewählt</item>
     </plurals>
+    <string name="icon_title">App-Symbol</string>
+    <string name="icon_hint">Der Kreis zeigt, was sicher zu sehen ist. Je nach Startbildschirm ist das Symbol rund oder abgerundet eckig.</string>
+    <string name="icon_pin">Auf den Startbildschirm</string>
+    <string name="icon_requested">Bestätige die Verknüpfung auf dem Startbildschirm.</string>
+    <string name="icon_updated">Das Bild der Verknüpfung ist geändert.</string>
+    <string name="icon_unsupported">Dein Startbildschirm kann keine Verknüpfungen anlegen.</string>
+    <string name="icon_failed">Das Bild ließ sich nicht verwenden.</string>
     <string name="notify_channel_progress">Hochladen</string>
     <string name="notify_channel_button">Taste am Badge drücken</string>
     <string name="notify_channel_done">Hochladen fertig</string>

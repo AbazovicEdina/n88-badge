@@ -134,6 +134,19 @@ abstract class PlaylistDao {
     @Insert
     abstract suspend fun insertFolder(folder: FolderEntity): Long
 
+    @Query("SELECT * FROM folders WHERE name = :name ORDER BY createdAt LIMIT 1")
+    abstract suspend fun folderNamed(name: String): FolderEntity?
+
+    /** Playlists of one gift; [prefix] is the gift's id followed by "/%". */
+    @Query("SELECT * FROM playlists WHERE giftKey LIKE :prefix ORDER BY id")
+    abstract suspend fun giftPlaylists(prefix: String): List<PlaylistEntity>
+
+    @Query("SELECT COUNT(*) FROM playlists WHERE giftKey IS NOT NULL")
+    abstract suspend fun giftCount(): Int
+
+    @Query("SELECT id FROM playlists")
+    abstract suspend fun idsNow(): List<Long>
+
     @Update
     abstract suspend fun updateFolder(folder: FolderEntity)
 

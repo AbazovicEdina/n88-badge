@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -86,6 +88,16 @@ fun SettingsScreen() {
     val iconPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) nav.go(Route.Icon(uri.toString()))
     }
+    // null until read: the switch then appears in its place at once, instead of sliding over from "off"
+    val giftsKnown by app.settings.giftsOn.collectAsStateWithLifecycle(null)
+    val giftsOn = giftsKnown == true
+    // for a gift file that was saved first, e.g. from a mail
+    val giftPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            app.gifts.receive(uri)
+            nav.go(Route.Gift)
+        }
+    }
 
     PaperScreen(top = { ScreenHeader(stringResource(R.string.settings), onBack = { nav.back() }) }) {
         SectionTitle(stringResource(R.string.look))
@@ -153,9 +165,34 @@ fun SettingsScreen() {
         }
         Hint(stringResource(R.string.badge_settings_hint))
 
+        SectionTitle(stringResource(R.string.gifts_section))
+        PaperCard(padding = 0.dp) {
+            Column {
+                SettingRow(AppIcons.Open, stringResource(R.string.gift_open), stringResource(R.string.gift_open_row), onClick = { giftPicker.launch(arrayOf("*/*")) })
+                RowDivider(Modifier.padding(horizontal = Space.card))
+                ListRow(
+                    stringResource(R.string.gifts_send), stringResource(R.string.gifts_send_row),
+                    Modifier.toggleable(giftsOn, enabled = giftsKnown != null, role = Role.Switch) { on -> app.scope.launch { app.settings.setGiftsOn(on) } }
+                        .padding(horizontal = Space.card),
+                    leading = { Icon(AppIcons.Share, contentDescription = null) },
+                    trailing = { if (giftsKnown != null) Switch(giftsOn, onCheckedChange = null) else Box(Modifier.size(52.dp, 32.dp)) },
+                )
+                // the way in for sending; each playlist's menu has it too
+                if (giftsOn) {
+                    RowDivider(Modifier.padding(horizontal = Space.card))
+                    SettingRow(AppIcons.Gift, stringResource(R.string.gift_pack_title), stringResource(R.string.gift_pack_row), onClick = { nav.go(Route.GiftPack()) })
+                }
+            }
+        }
+
         SectionTitle(stringResource(R.string.about_app))
         PaperCard(padding = 0.dp) {
-            SettingRow(AppIcons.Lock, stringResource(R.string.privacy), stringResource(R.string.privacy_row), onClick = { nav.go(Route.Privacy) })
+            // rows of one card sit right on the line between them, without the card's own gaps
+            Column {
+                SettingRow(AppIcons.Info, stringResource(R.string.intro_row), stringResource(R.string.intro_row_hint), onClick = { nav.go(Route.Intro) })
+                RowDivider(Modifier.padding(horizontal = Space.card))
+                SettingRow(AppIcons.Lock, stringResource(R.string.privacy), stringResource(R.string.privacy_row), onClick = { nav.go(Route.Privacy) })
+            }
         }
 
         Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {

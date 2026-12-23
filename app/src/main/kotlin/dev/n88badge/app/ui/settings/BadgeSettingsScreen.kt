@@ -62,6 +62,7 @@ import dev.n88badge.app.ui.TickMark
 import dev.n88badge.app.ui.badge.BadgePanel
 import dev.n88badge.app.ui.badge.problemRes
 import dev.n88badge.app.ui.badge.rememberBadgeAccess
+import dev.n88badge.app.ui.welcome.PairOutcomeDialog
 import dev.n88badge.app.ui.theme.N88
 import dev.n88badge.app.ui.theme.Space
 import dev.n88badge.protocol.Control
@@ -91,7 +92,11 @@ fun BadgeSettingsScreen() {
 
     LaunchedEffect(Unit) { app.problems.collect { snackbar.showSnackbar(resources.getString(problemRes(it))) } }
     val pair = rememberBadgeAccess({ app.scope.launch { snackbar.showSnackbar(resources.getString(R.string.permission_needed)) } }) {
-        app.badgeAction { app.badge.pair() }
+        app.pairBadge()
+    }
+    val paired by app.paired.collectAsStateWithLifecycle()
+    paired?.takeIf { !it.welcome && step == BadgeStep.Idle }?.let { p ->
+        PairOutcomeDialog(p.found, name ?: stringResource(R.string.badge_default_name), onRetry = { app.clearPaired(); pair() }, onClose = { app.clearPaired() })
     }
 
     PaperScreen(

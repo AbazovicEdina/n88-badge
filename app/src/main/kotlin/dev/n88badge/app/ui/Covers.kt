@@ -35,6 +35,7 @@ import androidx.core.net.toUri
 import dev.n88badge.app.container
 import dev.n88badge.app.data.Covers
 import dev.n88badge.app.data.Playlist
+import dev.n88badge.app.ui.gift.GiftBox
 import dev.n88badge.app.ui.playlist.HERO_COVER
 import dev.n88badge.app.ui.theme.N88
 import dev.n88badge.media.PhotoFrames
@@ -50,6 +51,8 @@ fun PlaylistCover(p: Playlist, size: Dp) {
     val at = p.entity.coverAt
     val first = p.firstItem
     when {
+        // a gift shows its box until it is unwrapped
+        p.entity.wrapped -> GiftBox(size)
         at != null -> StoredPicture(p.id, at, size)
         first != null -> Thumbnail(first.uri, size)
         else -> {

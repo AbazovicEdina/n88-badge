@@ -115,6 +115,7 @@ import dev.n88badge.app.ui.contentsLabel
 import dev.n88badge.app.ui.folders.FolderDialog
 import dev.n88badge.app.ui.folders.MoveToFolderDialog
 import dev.n88badge.app.ui.formatLength
+import dev.n88badge.app.ui.gift.GiftScreen
 import dev.n88badge.app.ui.formatSize
 import dev.n88badge.app.ui.lastInCard
 import dev.n88badge.app.ui.rememberRemover
@@ -135,7 +136,13 @@ fun PlaylistScreen(id: Long) {
     val playlist by app.playlists.playlist(id).collectAsStateWithLifecycle(app.playlists.lastSeen(id))
     val badge by app.settings.badgeState.collectAsStateWithLifecycle(null)
     val rate by app.settings.uploadRate.collectAsStateWithLifecycle(18_000L)
+    val giftsOn by app.settings.giftsOn.collectAsStateWithLifecycle(false)
     val p = playlist ?: return
+    // a gift is a finished clip: it has its own page
+    if (p.isGift) {
+        GiftScreen(p)
+        return
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         if (uris.isNotEmpty()) app.scope.launch { app.playlists.addMedia(id, uris) }
@@ -185,6 +192,7 @@ fun PlaylistScreen(id: Long) {
                         onMove = { moving = true },
                         onCover = { coverPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                         onResetCover = { app.scope.launch { app.playlists.setCover(p.id, null) } },
+                        onGift = if (giftsOn) { { nav.go(Route.GiftPack(p.id)) } } else null,
                         onCopy = {
                             app.scope.launch {
                                 val taken = app.playlists.playlists.first().map { it.name }.toSet()
@@ -319,6 +327,7 @@ private fun PlaylistMenu(
     onMove: () -> Unit,
     onCover: () -> Unit,
     onResetCover: () -> Unit,
+    onGift: (() -> Unit)?,
     onCopy: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -339,6 +348,7 @@ private fun PlaylistMenu(
         row(AppIcons.Image, R.string.cover_choose, onCover)
         if (p.entity.coverAt != null) row(AppIcons.Refresh, R.string.cover_reset, onResetCover)
         row(AppIcons.Copy, R.string.duplicate, onCopy)
+        if (onGift != null && p.items.isNotEmpty()) row(AppIcons.Gift, R.string.gift_send_one, onGift)
         RowDivider(Modifier.padding(horizontal = 16.dp))
         MenuRow(AppIcons.Delete, stringResource(R.string.delete_playlist), color = N88.paper.ring) { onClose(); onDelete() }
     }

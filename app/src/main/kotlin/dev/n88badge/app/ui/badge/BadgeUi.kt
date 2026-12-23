@@ -108,7 +108,8 @@ fun BadgePanel(step: BadgeStep, onCancel: () -> Unit) {
             else if (step !is BadgeStep.Working || step.progress == null) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.5.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stepText(step), style = MaterialTheme.typography.titleSmall)
-                if (step == BadgeStep.Searching) Hint(stringResource(R.string.press_button_hint))
+                // leaving the pairing screen ends the connection, which surprises people
+                Hint(stringResource(if (step == BadgeStep.Searching) R.string.press_button_hint else R.string.dont_press))
             }
         }
         if (step is BadgeStep.Working && step.progress != null) {
@@ -192,6 +193,8 @@ fun problemRes(problem: Problem): Int = when (problem) {
     Problem.FAILED -> R.string.problem_failed
     Problem.NOT_CONFIGURED -> R.string.problem_not_configured
     Problem.MEDIA_MISSING -> R.string.problem_media_missing
+    Problem.LOST -> R.string.problem_lost
+    Problem.SPACE_PENDING -> R.string.problem_space_pending
 }
 
 /**

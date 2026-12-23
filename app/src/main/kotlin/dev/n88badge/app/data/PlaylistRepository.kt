@@ -9,6 +9,7 @@ import androidx.core.net.toUri
 import dev.n88badge.media.ClipEstimate
 import dev.n88badge.media.GifFrames
 import dev.n88badge.media.Motion
+import java.io.File
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -25,17 +26,21 @@ import kotlinx.coroutines.withContext
 data class Playlist(val entity: PlaylistEntity, val items: List<ItemEntity>, val sizes: Map<String, FrameSize> = emptyMap()) {
     val id get() = entity.id
     val name get() = entity.name
+    /** Came as a gift: a finished clip instead of photos and videos. */
+    val isGift get() = entity.giftKey != null
+    /** Has something that can go on the badge. */
+    val hasContent get() = items.isNotEmpty() || isGift
     val photos get() = items.count { it.kind == MediaKind.PHOTO }
     /** Videos and animated GIFs. */
     val videos get() = items.count { it.kind.moves }
     val hasVideos get() = videos > 0
-    val totalMs get() = items.sumOf { it.usedMs }
+    val totalMs get() = if (isGift) entity.giftMs ?: 0 else items.sumOf { it.usedMs }
     /** A single photo: it just stays on the screen, so it has no display time to speak of. */
     val isStill get() = items.size == 1 && !hasVideos
     /** Shown on the ticket while there is no own cover picture. */
     val firstItem get() = items.firstOrNull()
     /** Size of the clip with everything in it. */
-    val estimatedBytes: Long get() = ClipEstimate.bytes(items.map { part(it) }, entity.motion)
+    val estimatedBytes: Long get() = if (isGift) entity.giftBytes ?: 0 else ClipEstimate.bytes(items.map { part(it) }, entity.motion)
 
     private fun part(item: ItemEntity): ClipEstimate.Part {
         val size = sizes[item.frameKey]
@@ -58,7 +63,8 @@ data class Playlist(val entity: PlaylistEntity, val items: List<ItemEntity>, val
      */
     val fingerprint: String
         get() {
-            val text = buildString {
+            // a gift's clip never changes
+            val text = if (isGift) "gift " + entity.giftKey else buildString {
                 append(entity.motion.name)
                 items.forEach { i ->
                     append('\n').append(i.uri).append(' ').append(i.kind.name).append(' ').append(i.seconds)
@@ -82,7 +88,7 @@ data class Playlist(val entity: PlaylistEntity, val items: List<ItemEntity>, val
      * The older clip stays on the badge although the playlist changed, because the user said so or because
      * there is nothing left in it to send.
      */
-    val keepsClip: Boolean get() = onBadge == OnBadge.CHANGED && (items.isEmpty() || entity.keepClipFor == fingerprint)
+    val keepsClip: Boolean get() = onBadge == OnBadge.CHANGED && (!hasContent || entity.keepClipFor == fingerprint)
 
     /** Changed since it was sent, and the app knows what it was like then. */
     val canDiscard: Boolean get() = onBadge == OnBadge.CHANGED && entity.sentMotion != null
@@ -107,6 +113,7 @@ class Discarded internal constructor(internal val playlistId: Long, internal val
 
 class PlaylistRepository(private val context: Context, private val dao: PlaylistDao) {
     val covers = Covers(context)
+    val giftClips = GiftClips(context)
 
     private val sizes: Flow<Map<String, FrameSize>> = dao.frameSizes().map { all -> all.associateBy { it.frameKey } }
 
@@ -174,8 +181,39 @@ class PlaylistRepository(private val context: Context, private val dao: Playlist
             it.copy(
                 badgeFileName = badgeFileName, uploadedAt = System.currentTimeMillis(), clipBytes = bytes,
                 clipFingerprint = sent.fingerprint, keepClipFor = null,
-            )
+            ).let { p -> if (p.wrapped) unwrapped(p) else p }
         }
+
+    // ------------------------------------------------------------------ gifts
+
+    /** A gift that arrived: [clip] is checked already and moves into the app's files. */
+    suspend fun addGift(entity: PlaylistEntity, clip: File, cover: Bitmap?): Long = withContext(Dispatchers.IO) {
+        val id = dao.insert(entity)
+        giftClips.store(id, clip)
+        // kept aside until the gift is unwrapped (see [unwrapped])
+        if (cover != null) covers.save(id, cover)
+        id
+    }
+
+    /** The playlists of the gift with id [giftId], in the order they came. */
+    suspend fun giftPlaylists(giftId: String): List<PlaylistEntity> = dao.giftPlaylists("$giftId/%")
+
+    /** How many gifts arrived so far that are still here, to number the wrapped ones. */
+    suspend fun giftCount(): Int = dao.giftCount()
+
+    /** Id of the folder with that name; made when there is none. */
+    suspend fun folderNamed(name: String): Long = dao.folderNamed(name)?.id ?: createFolder(name)
+
+    /** Shows a gift's name and picture. */
+    suspend fun unwrap(playlistId: Long) = withContext(Dispatchers.IO) {
+        val p = dao.playlistNow(playlistId) ?: return@withContext
+        if (p.wrapped) dao.update(unwrapped(p))
+    }
+
+    private fun unwrapped(p: PlaylistEntity) = p.copy(
+        name = p.giftName?.takeIf { it.isNotBlank() } ?: p.name, wrapped = false,
+        coverAt = if (covers.file(p.id).exists()) System.currentTimeMillis() else p.coverAt,
+    )
 
     /**
      * For clips sent before the app kept what they were made from: a playlist that did not change since
@@ -231,8 +269,11 @@ class PlaylistRepository(private val context: Context, private val dao: Playlist
         }
     }
 
-    /** What was removed stays removed: access to photos and videos no playlist uses any more ends. */
-    suspend fun forget(removed: Removed) = release(removed.items + removed.sent.map { it.item })
+    /** What was removed stays removed: access to photos and videos no playlist uses any more ends, clips of gifts go. */
+    suspend fun forget(removed: Removed) {
+        removed.playlists.filter { it.giftKey != null && dao.playlistNow(it.id) == null }.forEach { giftClips.delete(it.id) }
+        release(removed.items + removed.sent.map { it.item })
+    }
 
     private suspend fun release(items: List<ItemEntity>) = items.map { it.uri }.distinct().forEach { releaseIfUnused(it) }
 
@@ -244,6 +285,7 @@ class PlaylistRepository(private val context: Context, private val dao: Playlist
         context.contentResolver.persistedUriPermissions.forEach { releaseIfUnused(it.uri.toString()) }
         val used = (dao.allItems().first() + dao.allSentItemsNow().map { it.item }).map { it.frameKey }.toSet()
         dao.frameKeysNow().filterNot { it in used }.forEach { dao.deleteFrameSize(it) }
+        giftClips.deleteAllBut(dao.idsNow().toSet())
     }
 
     /** A copy with the same items, framing and look, named [name]; it is not on the badge yet. */

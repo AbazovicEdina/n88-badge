@@ -8,6 +8,49 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
+### Added
+
+- Gifts: playlists packed as one file (`.n88`) with an optional card ("Von", "Nachricht"), sent with any app the
+  user picks through Android's share sheet. The file holds the finished clips as the badge plays them, not the
+  original photos. Sending is a switch in the settings and starts off; receiving always works, by opening the
+  file from a messenger or under "Einstellungen › Geschenk öffnen".
+- A received gift stays wrapped ("Überraschung 1" with a gift box) until it is on the badge or unwrapped in the
+  app, lands in the folder "Geschenke", and opening the same file again adds nothing.
+- Database version 9 for gifts; playlists from earlier versions stay as they are.
+- Three short cards on the first start explain the badge: it plays without the phone, the Bluetooth button opens
+  the pairing screen for sending, and it must not be pressed until sending is done. The settings explain it in full
+  under "So funktioniert das Badge": one clip per playlist, the short connection, the QR code after sending and
+  deleting.
+- Pairing ends with a clear result: "gekoppelt" (and that the badge disconnecting right after is normal), or
+  "nicht gefunden" with what to check and a button to try again.
+- "Alle Clips löschen" on the badge page removes every clip, also those of other phones and those the app has not
+  listed yet, in one connection.
+
+### Changed
+
+- While the badge is connected, the app asks not to press its button until it is done. When the badge ends the
+  connection in the middle (its pairing screen was left), the app says so instead of a general error.
+- When space runs short while sending, only this phone's clips are offered to make room. Clips of other phones
+  go only when they are unchecked in the upload list or deleted on the badge page.
+- After each delete the app also checks that the badge reports more free space; if not, it deletes nothing more
+  and says so, so it can never ask for one clip after the other.
+- Clips on the badge that came from another phone are now called "nicht von diesem Handy" instead of
+  "nicht aus der App", and the question before deleting them says that someone may have put them there for you.
+
+### Fixed
+
+- A gift opened from WhatsApp started a second copy of the app inside WhatsApp; it now opens in the app itself.
+- Pairing showed nothing during its first search for a badge (up to a minute); the card that asks for the
+  Bluetooth button now appears right away, on the first start as well as under "Anderes Badge verbinden".
+
+### Security
+
+- Every clip in a gift is checked frame by frame and rebuilt by the app before it is kept, so only frames the
+  badge is known to play, in the app's own file layout, can reach the badge. Size, count and text limits apply,
+  and names inside the file are never used as paths. The clip reader now checks every offset against the file.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

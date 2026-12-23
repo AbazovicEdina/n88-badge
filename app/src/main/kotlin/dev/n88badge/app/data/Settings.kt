@@ -60,6 +60,9 @@ class Settings(private val context: Context) {
     private val inkKey = stringPreferencesKey("accent_ink")
     private val badgeLookKey = stringPreferencesKey("badge_look")
     private val badgePictureKey = longPreferencesKey("badge_picture_at")
+    private val giftsOnKey = booleanPreferencesKey("gifts_send")
+    private val giftFromKey = stringPreferencesKey("gift_from")
+    private val giftNumberKey = intPreferencesKey("gift_number")
 
     val theme: Flow<ThemeMode> = context.dataStore.data.map { p ->
         p[themeKey]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM
@@ -95,6 +98,22 @@ class Settings(private val context: Context) {
 
     /** Measured speed of the last upload; about 18 KB/s before the first one. */
     val uploadRate: Flow<Long> = context.dataStore.data.map { it[uploadRateKey] ?: DEFAULT_UPLOAD_RATE }
+
+    /** Whether this phone also sends gifts; off until the user turns it on. Receiving always works. */
+    val giftsOn: Flow<Boolean> = context.dataStore.data.map { it[giftsOnKey] ?: false }
+
+    /** The name last written as sender of a gift. */
+    val giftFrom: Flow<String> = context.dataStore.data.map { it[giftFromKey] ?: "" }
+
+    suspend fun setGiftsOn(on: Boolean) = context.dataStore.edit { it[giftsOnKey] = on }
+    suspend fun setGiftFrom(name: String) = context.dataStore.edit { it[giftFromKey] = name.trim() }
+
+    /** Numbers wrapped gifts: "Überraschung 1", "2" … never twice. */
+    suspend fun nextGiftNumber(): Int {
+        var n = 0
+        context.dataStore.edit { n = (it[giftNumberKey] ?: 0) + 1; it[giftNumberKey] = n }
+        return n
+    }
 
     suspend fun setWelcomeDone() = context.dataStore.edit { it[welcomeDoneKey] = true }
     suspend fun setUploadRate(bytesPerSecond: Long) = context.dataStore.edit { it[uploadRateKey] = bytesPerSecond.coerceAtLeast(1_000) }

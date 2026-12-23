@@ -1,5 +1,6 @@
 package dev.n88badge.app
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -57,9 +58,12 @@ import dev.n88badge.app.data.MediaKind
 import dev.n88badge.app.data.Tape
 import dev.n88badge.app.data.TapeColor
 import dev.n88badge.app.data.ThemeMode
+import dev.n88badge.app.gift.GiftFile
+import dev.n88badge.app.gift.GiftPart
 import dev.n88badge.app.ui.AppIcons
 import dev.n88badge.app.ui.NotePanel
 import dev.n88badge.app.ui.PaperCard
+import dev.n88badge.app.ui.PaperScreen
 import dev.n88badge.app.ui.PrimaryButton
 import dev.n88badge.app.ui.Segmented
 import dev.n88badge.app.ui.SpaceBar
@@ -68,6 +72,8 @@ import dev.n88badge.app.ui.editor.FillRow
 import dev.n88badge.app.ui.playlists.PlaylistTicket
 import dev.n88badge.app.ui.theme.N88Theme
 import dev.n88badge.app.ui.upload.UploadContent
+import dev.n88badge.app.ui.welcome.PairOutcome
+import dev.n88badge.app.ui.welcome.PairOutcomeDialog
 import dev.n88badge.media.Crop
 import dev.n88badge.protocol.BrowseEntry
 import java.io.File
@@ -75,6 +81,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -174,11 +181,131 @@ class WelcomeScreensTest : ScreenPictures(firstNumber = 160) {
             RuntimeEnvironment.setFontScale(fontScale)
             compose.activityRule.scenario.recreate()
             settle { compose.onAllNodesWithText("Hallo!").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Badge verbinden").assertIsDisplayed()
+            compose.onNodeWithText("Weiter").assertIsDisplayed()
             capture("welcome-$size-x$fontScale-${theme.name.lowercase()}")
         }
+        // the three cards on how the badge works, the last one also narrow with large text
+        runBlocking { app.settings.setTheme(ThemeMode.LIGHT) }
+        RuntimeEnvironment.setQualifiers("w360dp-h780dp-xhdpi")
+        RuntimeEnvironment.setFontScale(1f)
+        compose.activityRule.scenario.recreate()
+        settle { compose.onAllNodesWithText("Hallo!").fetchSemanticsNodes().isNotEmpty() }
+        for (card in 1..3) {
+            compose.onNodeWithText("Weiter").performClick(); settle()
+            capture("welcome-card-$card")
+        }
+        compose.onNodeWithText("Badge verbinden").assertIsDisplayed()
+        RuntimeEnvironment.setQualifiers("w320dp-h640dp-xhdpi")
+        RuntimeEnvironment.setFontScale(1.3f)
+        compose.activityRule.scenario.recreate()
+        settle { compose.onAllNodesWithText("Dann warten").fetchSemanticsNodes().isNotEmpty() }
+        capture("welcome-card-3-narrow")
+        RuntimeEnvironment.setQualifiers("w360dp-h780dp-xhdpi")
+        RuntimeEnvironment.setFontScale(1f)
+        compose.activityRule.scenario.recreate()
+        settle { compose.onAllNodesWithText("Dann warten").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Später").performClick(); settle()
         open("N88"); capture("welcome-badge-page")
+    }
+}
+
+/** The end of a pairing, on the first start and as the dialog of the badge pages. */
+class PairScreensTest : ScreenPictures(firstNumber = 190) {
+    @Test
+    fun screens() {
+        settle { compose.onAllNodesWithText("Hallo!").fetchSemanticsNodes().isNotEmpty() }
+        for (found in listOf(true, false)) {
+            compose.runOnUiThread {
+                compose.activity.setContent {
+                    N88Theme(false) {
+                        Surface(Modifier.fillMaxSize()) {
+                            PaperScreen(bottom = { PrimaryButton(if (found) "Los geht’s" else "Nochmal", onClick = {}) }, centered = true) { PairOutcome(found, "N88") }
+                        }
+                    }
+                }
+            }
+            settle()
+            capture("pair-${if (found) "done" else "missing"}")
+            compose.runOnUiThread {
+                compose.activity.setContent {
+                    N88Theme(false) { Surface(Modifier.fillMaxSize()) { PairOutcomeDialog(found, "N88", {}, {}) } }
+                }
+            }
+            settle()
+            capture("pair-${if (found) "done" else "missing"}-dialog")
+        }
+    }
+}
+
+/** A gift as it comes from another app: opened, on the list while wrapped, unwrapped; and packing one. */
+class GiftScreensTest : ScreenPictures(firstNumber = 200) {
+    private val context get() = ApplicationProvider.getApplicationContext<N88App>()
+
+    /** Hands [file] to the app as a messenger does when it is tapped. */
+    private fun arrive(file: File) {
+        compose.runOnUiThread { compose.activity.onNewIntent(Intent(Intent.ACTION_VIEW, Uri.fromFile(file))) }
+    }
+
+    private fun giftFile(): File {
+        val clips = listOf("ref_1per5s.avi", "ref_24fps.avi").map { File("../core/media/src/test/resources/$it") }
+        val parts = listOf(GiftPart("Winterlichter", clips[0], 15_000), GiftPart("Schneeflocken", clips[1], 2_000), GiftPart("Neujahr", clips[0], 15_000))
+        return File(context.cacheDir, "Geschenk von Mina.n88").also { f ->
+            f.outputStream().use { GiftFile.write(it, "6d1c8a52-3e7b-4f0a-9b2d-1c4e5f6a7b8c", "Mina", "Frohe Weihnachten! ♡", parts) }
+        }
+    }
+
+    @Test
+    fun screens() {
+        seed()
+        settle { compose.onAllNodesWithText("Sommer am See").fetchSemanticsNodes().isNotEmpty() }
+        val gift = giftFile()
+        arrive(gift)
+        settle { compose.onAllNodesWithText("Ein Geschenk für dich").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-open")
+        compose.onNodeWithText("Aufs Badge laden").performClick(); settle()
+        capture("gift-sync")
+        compose.onAllNodesWithText("Überraschung 1").fetchSemanticsNodes().single()
+        back()
+
+        // gifts are the newest playlists, so they are on top; their folder may sit behind "Mehr" on a narrow phone
+        settle { compose.onAllNodesWithText("Überraschung 1").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-list")
+        open("Überraschung 2"); capture("gift-wrapped")
+        compose.onNodeWithText("Auspacken").performClick(); settle()
+        settle { compose.onAllNodesWithText("Schneeflocken").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-unwrapped")
+        back()
+        capture("gift-list-unwrapped")
+
+        // the same file once more adds nothing
+        arrive(gift)
+        settle { compose.onAllNodesWithText("Dieses Geschenk ist schon in der App.").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-again")
+        compose.onNodeWithText("Erst mal in die App").performClick(); settle()
+        assertEquals(3, runBlocking { app.playlists.playlists.first().count { it.isGift } })
+
+        // something that is not a gift
+        arrive(File(context.cacheDir, "Foto.n88").apply { writeBytes(ByteArray(2_000) { it.toByte() }) })
+        settle { compose.onAllNodesWithText("Das ist kein N88-Geschenk.").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-failed")
+        compose.onNodeWithText("Zurück").performClick(); settle()
+
+        // sending is off until it is turned on in the settings
+        tap("Einstellungen")
+        compose.onNodeWithText("Geschenk packen").assertDoesNotExist()
+        compose.onNodeWithText("Geschenke verschicken").performScrollTo().performClick(); settle()
+        scrollDown(); capture("gift-settings")
+        open("Geschenk packen"); capture("gift-pack")
+        scrollDown(); capture("gift-pack-down")
+        back(); back()
+
+        // and from one playlist's menu, with only that one checked
+        bringIntoView("Geburtstag"); open("Geburtstag")
+        compose.onNode(hasContentDescription("Mehr")).performClick(); settle()
+        capture("gift-menu")
+        compose.onNodeWithText("Als Geschenk verschicken").performClick(); settle()
+        capture("gift-pack-one")
+        compose.onNodeWithText("1 Playlist verschicken").assertExists()
     }
 }
 
@@ -388,6 +515,7 @@ class UploadScreensTest : ScreenPictures(firstNumber = 110) {
             "choosing" to (UploadState.Choosing(p.entity.id, 7_500, BadgeSnapshot(2_870, files, 0L), CompletableDeferred()) to BadgeStep.Idle),
             "done" to (UploadState.Done(p.entity.id) to BadgeStep.Idle),
             "failed" to (UploadState.Failed(p.entity.id, Problem.NOT_FOUND) to BadgeStep.Idle),
+            "lost" to (UploadState.Failed(p.entity.id, Problem.LOST) to BadgeStep.Idle),
         )
         for (dark in listOf(false, true)) for ((name, state) in states) {
             compose.runOnUiThread {
@@ -503,6 +631,10 @@ abstract class ScreenPictures(firstNumber: Int = 0) {
         step("$m badge") {
             open("N88")
             capture("$m-badge")
+            bringIntoView("Alle Clips löschen")
+            compose.onNodeWithText("Alle Clips löschen").performClick(); settle()
+            capture("$m-badge-delete-all")
+            compose.onNodeWithText("Behalten").performClick(); settle()
             back()
         }
         step("$m settings") {
@@ -510,6 +642,7 @@ abstract class ScreenPictures(firstNumber: Int = 0) {
             capture("$m-settings")
             scrollDown(); capture("$m-settings-down")
             open("N88"); capture("$m-badge-settings"); back()
+            open("So funktioniert das Badge"); capture("$m-intro"); scrollDown(); capture("$m-intro-down"); back()
             open("Datenschutz"); capture("$m-privacy"); scrollDown(); capture("$m-privacy-down"); back()
             open("Washi-Tape"); open("Punkte")
             compose.onNode(hasContentDescription("Rosé")).performClick(); settle()

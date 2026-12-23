@@ -515,6 +515,7 @@ class UploadScreensTest : ScreenPictures(firstNumber = 110) {
             "choosing" to (UploadState.Choosing(p.entity.id, 7_500, BadgeSnapshot(2_870, files, 0L), CompletableDeferred()) to BadgeStep.Idle),
             "done" to (UploadState.Done(p.entity.id) to BadgeStep.Idle),
             "failed" to (UploadState.Failed(p.entity.id, Problem.NOT_FOUND) to BadgeStep.Idle),
+            "lost" to (UploadState.Failed(p.entity.id, Problem.LOST) to BadgeStep.Idle),
         )
         for (dark in listOf(false, true)) for ((name, state) in states) {
             compose.runOnUiThread {
@@ -630,6 +631,10 @@ abstract class ScreenPictures(firstNumber: Int = 0) {
         step("$m badge") {
             open("N88")
             capture("$m-badge")
+            bringIntoView("Alle Clips löschen")
+            compose.onNodeWithText("Alle Clips löschen").performClick(); settle()
+            capture("$m-badge-delete-all")
+            compose.onNodeWithText("Behalten").performClick(); settle()
             back()
         }
         step("$m settings") {

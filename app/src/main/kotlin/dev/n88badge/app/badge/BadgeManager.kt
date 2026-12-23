@@ -45,9 +45,11 @@ enum class Work { READING, DELETING, UPLOADING }
 
 /**
  * Why a badge action stopped. Each has a short text in the UI. [MEDIA_MISSING]: a photo or video of the
- * playlist cannot be read any more; nothing was sent.
+ * playlist cannot be read any more; nothing was sent. [LOST]: the badge ended the connection in the
+ * middle of the work, mostly because its pairing screen was left. [SPACE_PENDING]: a clip is gone from
+ * the list, but the badge does not report the space as free yet.
  */
-enum class Problem { BLUETOOTH_OFF, NOT_FOUND, NOT_CONNECTED, REFUSED, NO_SPACE, FAILED, NOT_CONFIGURED, MEDIA_MISSING }
+enum class Problem { BLUETOOTH_OFF, NOT_FOUND, NOT_CONNECTED, REFUSED, NO_SPACE, FAILED, NOT_CONFIGURED, MEDIA_MISSING, LOST, SPACE_PENDING }
 
 /** One clip to send; [replace] is the file name of the older clip it takes the place of, [replaceBytes] its size. */
 class ClipUpload(val clip: File, val replace: String?, val replaceBytes: Long = 0)
@@ -97,7 +99,24 @@ class BadgeManager(
      * Deletes one clip. The listing before and after must differ by exactly that file; anything else
      * stops further changes.
      */
-    suspend fun delete(name: String): BadgeSnapshot = session(Work.DELETING) { s -> deleteChecked(s, name); read(s) }
+    suspend fun delete(name: String): BadgeSnapshot = session(Work.DELETING) { s -> deleteAndCheck(s, name, read(s)) }
+
+    /**
+     * Deletes every clip on the badge, also those of other phones and those the app has not seen yet:
+     * the list is read again inside the session and after each clip, until it is empty.
+     */
+    suspend fun deleteAll(): BadgeSnapshot = session(Work.DELETING) { s ->
+        var snap = read(s)
+        val total = snap.files.size
+        var done = 0
+        while (snap.files.isNotEmpty()) {
+            _step.value = BadgeStep.Working(Work.DELETING, done * 100 / maxOf(total, done + snap.files.size))
+            snap = deleteAndCheck(s, snap.files.first().name, snap)
+            done++
+        }
+        log("deleted all clips: $done")
+        snap
+    }
 
     /**
      * In one session: first deletes the clips named in [remove] (the user unchecked them), then sends
@@ -105,10 +124,13 @@ class BadgeManager(
      * [chooseVictim] is asked; nobody should wait minutes for one clip to learn that the next does not
      * fit. Each clip takes the place of its older clip, which goes first only when space is short.
      * [onRemoved] and [onSent] run after each step, so a later failure keeps the earlier ones.
+     * Only clips named in [offerable] are offered to make room: clips of other phones go only when the
+     * user unchecks them or deletes them on the badge page, never as an answer to "which may go?".
      */
     suspend fun upload(
         uploads: List<ClipUpload>,
         chooseVictim: suspend (needKib: Long, snapshot: BadgeSnapshot) -> String?,
+        offerable: Set<String>,
         remove: List<String> = emptyList(),
         onRemoved: suspend (name: String) -> Unit = {},
         onStart: (index: Int) -> Unit = {},
@@ -117,10 +139,7 @@ class BadgeManager(
         var snap = read(s)
         for (name in remove) {
             // a clip that is gone already (deleted elsewhere) is simply done
-            if (snap.files.any { it.name == name }) {
-                deleteChecked(s, name)
-                snap = read(s)
-            }
+            if (snap.files.any { it.name == name }) snap = deleteAndCheck(s, name, snap)
             onRemoved(name)
         }
         /** Uploads from [from] on whose older clip is still there; those clips go in any case. */
@@ -129,11 +148,10 @@ class BadgeManager(
             val short = missingKib(snap.freeKib, uploads.map { it.clip.length() }, replacing(0).sumOf { it.replaceBytes })
             if (uploads.isEmpty() || short <= 0) break
             val goes = replacing(0).map { it.replace }
-            val offer = snap.copy(files = snap.files.filterNot { it.name in goes })
+            val offer = snap.copy(files = snap.files.filter { it.name !in goes && it.name in offerable })
             if (offer.files.isEmpty()) throw BadgeException(Problem.NO_SPACE, "$short KiB short, nothing to delete")
             val victim = keepingAwake(s) { chooseVictim(snap.freeKib + short, offer) } ?: throw BadgeException(Problem.NO_SPACE, "$short KiB short")
-            deleteChecked(s, victim)
-            snap = read(s)
+            snap = deleteAndCheck(s, victim, snap)
         }
         val sent = mutableListOf<String>()
         uploads.forEachIndexed { i, u ->
@@ -143,8 +161,7 @@ class BadgeManager(
             // its own older clip first, then those of the clips that follow
             while (snap.freeKib < needKib) {
                 val goes = replacing(i).firstOrNull()?.replace ?: throw BadgeException(Problem.NO_SPACE, "${needKib - snap.freeKib} KiB short")
-                deleteChecked(s, goes)
-                snap = read(s)
+                snap = deleteAndCheck(s, goes, snap)
             }
             _step.value = BadgeStep.Working(Work.UPLOADING, 0)
             val data = u.clip.readBytes()
@@ -217,9 +234,12 @@ class BadgeManager(
                 _step.value = BadgeStep.Working(work)
                 return block(session)
             } catch (e: TimeoutCancellationException) {
-                throw BadgeException(Problem.FAILED, "badge did not answer in time")
+                throw BadgeException(if (link.lost.isCompleted) Problem.LOST else Problem.FAILED, "badge did not answer in time")
             } catch (e: Exception) {
-                if (e is BadgeException || e is CancellationException) throw e
+                if (e is CancellationException) throw e
+                // whatever failed, a link the badge ended is the reason the user can do something about
+                if (link.lost.isCompleted && (e !is BadgeException || e.problem == Problem.FAILED)) throw BadgeException(Problem.LOST, e.message)
+                if (e is BadgeException) throw e
                 throw BadgeException(Problem.FAILED, e.message)
             } finally {
                 closeQuietly(session)
@@ -247,10 +267,27 @@ class BadgeManager(
         }
     }
 
-    private suspend fun deleteChecked(s: BadgeSession, name: String) {
+    /**
+     * Deletes [name] like [deleteChecked], then reads the badge again: the free space must have grown
+     * compared with [before]. Otherwise nothing more is deleted, so a slow report of the space can never
+     * make the app ask for one clip after the other.
+     */
+    private suspend fun deleteAndCheck(s: BadgeSession, name: String, before: BadgeSnapshot): BadgeSnapshot {
+        if (!deleteChecked(s, name)) return read(s)
+        val after = read(s)
+        if (after.freeKib <= before.freeKib) {
+            log("delete freed no space: ${before.freeKib} -> ${after.freeKib} KiB")
+            throw BadgeException(Problem.SPACE_PENDING, "no space came back")
+        }
+        return after
+    }
+
+    /** Deletes [name]; false when it was not there. The listing before and after must differ by exactly that file. */
+    private suspend fun deleteChecked(s: BadgeSession, name: String): Boolean {
         val before = s.listBag()
-        val entry = before.firstOrNull { it.isFile && it.name == name } ?: return
-        _step.value = BadgeStep.Working(Work.DELETING)
+        val entry = before.firstOrNull { it.isFile && it.name == name } ?: return false
+        // deleting all clips shows its own progress
+        if ((_step.value as? BadgeStep.Working)?.what != Work.DELETING) _step.value = BadgeStep.Working(Work.DELETING)
         val status = s.deleteFile(entry)
         val after = s.listBag()
         val gone = before.map { it.name }.toSet() - after.map { it.name }.toSet()
@@ -259,6 +296,7 @@ class BadgeManager(
             log("delete check failed: status $status, gone $gone, new $added")
             throw BadgeException(Problem.FAILED, "delete did not work as expected")
         }
+        return true
     }
 
     /** Scans for the badge (by [address], or any badge named N88). Returns its address, or null. */

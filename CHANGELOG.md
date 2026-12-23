@@ -23,9 +23,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   deleting.
 - Pairing ends with a clear result: "gekoppelt" (and that the badge disconnecting right after is normal), or
   "nicht gefunden" with what to check and a button to try again.
+- "Alle Clips löschen" on the badge page removes every clip, also those of other phones and those the app has not
+  listed yet, in one connection.
 
 ### Changed
 
+- While the badge is connected, the app asks not to press its button until it is done. When the badge ends the
+  connection in the middle (its pairing screen was left), the app says so instead of a general error.
+- When space runs short while sending, only this phone's clips are offered to make room. Clips of other phones
+  go only when they are unchecked in the upload list or deleted on the badge page.
+- After each delete the app also checks that the badge reports more free space; if not, it deletes nothing more
+  and says so, so it can never ask for one clip after the other.
 - Clips on the badge that came from another phone are now called "nicht von diesem Handy" instead of
   "nicht aus der App", and the question before deleting them says that someone may have put them there for you.
 

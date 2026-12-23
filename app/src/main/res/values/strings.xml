@@ -140,10 +140,15 @@
     <string name="language_german">Deutsch</string>
     <string name="delete_clip_title">Clip löschen?</string>
     <string name="delete_clip_body">„%1$s“ verschwindet vom Badge. Playlists in der App bleiben.</string>
+    <string name="delete_all">Alle Clips löschen</string>
+    <string name="delete_all_title">Alle Clips löschen?</string>
+    <string name="delete_all_body">Danach ist nichts mehr auf dem Badge, auch keine Clips von anderen Handys. Die App kann sie nicht zurückholen. Playlists in der App bleiben.</string>
+    <string name="delete_all_yes">Alle löschen</string>
 
     <!-- connection sheet -->
     <string name="press_button">Drück am Badge kurz die Bluetooth-Taste.</string>
     <string name="press_button_hint">Sobald QR-Code oder Kopplungsbild zu sehen sind, geht es los.</string>
+    <string name="dont_press">Nicht am Badge drücken, bis es fertig ist.</string>
     <string name="connecting">Verbinde …</string>
     <string name="reading">Schaue nach, was drauf ist …</string>
     <string name="deleting">Lösche …</string>
@@ -155,7 +160,9 @@
     <string name="problem_not_found">Badge nicht gefunden. Zeigt es den QR-Code oder das Kopplungsbild?</string>
     <string name="problem_not_connected">Verbinden hat nicht geklappt. Versuch es gleich nochmal.</string>
     <string name="problem_refused">Das Badge hat abgelehnt. Versuch es gleich nochmal.</string>
-    <string name="problem_no_space">Zu wenig Platz auf dem Badge. Kürz ein Video oder lass eine Playlist weg.</string>
+    <string name="problem_no_space">Zu wenig Platz auf dem Badge. Kürz ein Video, lass eine Playlist weg oder lösch auf der Badge-Seite einen Clip.</string>
+    <string name="problem_lost">Verbindung abgebrochen: Das Badge hat das Kopplungsbild verlassen. Drück kurz die Bluetooth-Taste und versuch es nochmal.</string>
+    <string name="problem_space_pending">Der Clip ist gelöscht, aber das Badge meldet den Platz noch nicht frei. Versuch es gleich nochmal.</string>
     <string name="problem_failed">Das hat nicht geklappt.</string>
     <string name="problem_not_configured">Die App ist noch nicht fertig eingerichtet.</string>
 

@@ -37,6 +37,7 @@ import dev.n88badge.app.container
 import dev.n88badge.app.ui.AppIcons
 import dev.n88badge.app.ui.ClipCover
 import dev.n88badge.app.ui.FitRow
+import dev.n88badge.app.ui.GhostButton
 import dev.n88badge.app.ui.Hint
 import dev.n88badge.app.ui.ListRow
 import dev.n88badge.app.ui.LocalNavigator
@@ -79,6 +80,8 @@ fun BadgeScreen() {
     val refresh = rememberBadgeAccess(denied) { app.badgeAction { app.badge.refresh() } }
     var deleteName by remember { mutableStateOf("") }
     val delete = rememberBadgeAccess(denied) { val n = deleteName; app.badgeAction { app.badge.delete(n) } }
+    var confirmAll by remember { mutableStateOf(false) }
+    val deleteAll = rememberBadgeAccess(denied) { app.deleteAllClips() }
 
     val playlists by app.playlists.playlists.collectAsStateWithLifecycle(emptyList())
     val nav = LocalNavigator.current
@@ -139,10 +142,19 @@ fun BadgeScreen() {
                 )
             }
         }
+        // everything at once, also clips of other phones; one clip has its own bin already
+        if (s.files.size > 1) GhostButton(stringResource(R.string.delete_all), onClick = { confirmAll = true }, enabled = !busy, icon = AppIcons.Delete)
     }
 
     paired?.takeIf { !it.welcome && !busy }?.let { p ->
         PairOutcomeDialog(p.found, badgeName ?: stringResource(R.string.badge_default_name), onRetry = { app.clearPaired(); pair() }, onClose = { app.clearPaired() })
+    }
+    if (confirmAll) {
+        PaperDialog(
+            onDismissRequest = { confirmAll = false }, title = stringResource(R.string.delete_all_title),
+            confirmButton = { TextButton({ confirmAll = false; deleteAll() }) { Text(stringResource(R.string.delete_all_yes), color = N88.paper.ring) } },
+            dismissButton = { TextButton({ confirmAll = false }) { Text(stringResource(R.string.keep)) } },
+        ) { Text(stringResource(R.string.delete_all_body)) }
     }
     confirmDelete?.let { name ->
         PaperDialog(

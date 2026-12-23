@@ -70,6 +70,9 @@ class AppContainer(context: Context) {
 
     fun clearPaired() { _paired.value = null }
 
+    /** Removes every clip from the badge, also those of other phones. */
+    fun deleteAllClips() = badgeAction { badge.deleteAll() }
+
     /** Runs one badge action (pair, refresh, delete) in the background; one at a time. */
     fun badgeAction(block: suspend () -> Unit) {
         if (badgeJob?.isActive == true) return

@@ -10,6 +10,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,6 +90,8 @@ class Uploads(
                 badge.upload(
                     made.map { (p, file, _) -> ClipUpload(file, p.entity.badgeFileName, p.entity.clipBytes ?: 0) },
                     remove = remove,
+                    // only this phone's clips are offered to make room
+                    offerable = playlists.badgeClips.first().keys,
                     onRemoved = { name -> _run.update { it?.copy(removed = it.removed + name) } },
                     chooseVictim = { needKib, snapshot ->
                         val answer = CompletableDeferred<String?>()

@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
 ### Added
 
 - Gifts: playlists packed as one file (`.n88`) with an optional card ("Von", "Nachricht"), sent with any app the

@@ -54,6 +54,7 @@ import dev.n88badge.app.ui.gift.GiftPackScreen
 import dev.n88badge.app.ui.sync.SyncScreen
 import dev.n88badge.app.ui.upload.UploadScreen
 import dev.n88badge.app.ui.video.VideoEditorScreen
+import dev.n88badge.app.ui.welcome.IntroScreen
 import dev.n88badge.app.ui.welcome.WelcomeScreen
 
 /** Where the user is. Encoded as short strings so the back stack survives process death. */
@@ -80,6 +81,8 @@ sealed interface Route {
     data object BadgeSettings : Route
     data object TapeSettings : Route
     data object Privacy : Route
+    /** The cards on how the badge works, again. */
+    data object Intro : Route
 
     fun encode(): String = when (this) {
         Playlists -> "playlists"
@@ -102,6 +105,7 @@ sealed interface Route {
         BadgeSettings -> "badge-settings"
         TapeSettings -> "tape-settings"
         Privacy -> "privacy"
+        Intro -> "intro"
     }
 
     companion object {
@@ -113,6 +117,7 @@ sealed interface Route {
             s == "badge-settings" -> BadgeSettings
             s == "tape-settings" -> TapeSettings
             s == "privacy" -> Privacy
+            s == "intro" -> Intro
             s.startsWith("playlist:") -> Playlist(s.substringAfter(':').toLong())
             s.startsWith("preview:") -> Preview(s.substringAfter(':').toLong())
             s.startsWith("photo:") -> Photo(s.substringAfter(':').toLong())
@@ -168,8 +173,9 @@ fun AppRoot(giftsArrived: Int = 0) {
         LocalNavigator provides nav, LocalSnackbar provides snackbar, LocalBottomArea provides bottom, LocalTape provides TapeStyle(tape, tapeColor),
     ) {
         Surface(Modifier.fillMaxSize()) {
-            // first start: welcome until a badge is paired or the user skips it
-            val welcome = welcomeDone == false && address == null && nav.current != Route.Gift
+            // first start: welcome until a badge is paired (and that is seen) or the user skips it
+            val paired by app.paired.collectAsStateWithLifecycle()
+            val welcome = welcomeDone == false && (address == null || paired?.welcome == true) && nav.current != Route.Gift
             // system bars, cutout and keyboard are kept clear here, once for every screen; only the
             // picture of the welcome screen reaches up behind the status bar
             val free = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
@@ -194,6 +200,7 @@ private fun Screen(route: Route) = when (route) {
     Route.Playlists -> PlaylistsScreen()
     Route.Badge -> BadgeScreen()
     Route.Settings -> SettingsScreen()
+    Route.Intro -> IntroScreen()
     is Route.Playlist -> PlaylistScreen(route.id)
     is Route.Preview -> PreviewScreen(route.playlistId, route.from)
     is Route.Photo -> PhotoEditorScreen(route.itemId)

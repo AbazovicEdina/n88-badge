@@ -17,6 +17,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A received gift stays wrapped ("Überraschung 1" with a gift box) until it is on the badge or unwrapped in the
   app, lands in the folder "Geschenke", and opening the same file again adds nothing.
 - Database version 9 for gifts; playlists from earlier versions stay as they are.
+- Three short cards on the first start explain the badge: it plays without the phone, the Bluetooth button opens
+  the pairing screen for sending, and it must not be pressed until sending is done. The settings explain it in full
+  under "So funktioniert das Badge": one clip per playlist, the short connection, the QR code after sending and
+  deleting.
+- Pairing ends with a clear result: "gekoppelt" (and that the badge disconnecting right after is normal), or
+  "nicht gefunden" with what to check and a button to try again.
 
 ### Changed
 
@@ -26,6 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - A gift opened from WhatsApp started a second copy of the app inside WhatsApp; it now opens in the app itself.
+- Pairing showed nothing during its first search for a badge (up to a minute); the card that asks for the
+  Bluetooth button now appears right away, on the first start as well as under "Anderes Badge verbinden".
 
 ### Security
 

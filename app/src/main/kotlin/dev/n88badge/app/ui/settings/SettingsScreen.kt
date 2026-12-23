@@ -187,7 +187,12 @@ fun SettingsScreen() {
 
         SectionTitle(stringResource(R.string.about_app))
         PaperCard(padding = 0.dp) {
-            SettingRow(AppIcons.Lock, stringResource(R.string.privacy), stringResource(R.string.privacy_row), onClick = { nav.go(Route.Privacy) })
+            // rows of one card sit right on the line between them, without the card's own gaps
+            Column {
+                SettingRow(AppIcons.Info, stringResource(R.string.intro_row), stringResource(R.string.intro_row_hint), onClick = { nav.go(Route.Intro) })
+                RowDivider(Modifier.padding(horizontal = Space.card))
+                SettingRow(AppIcons.Lock, stringResource(R.string.privacy), stringResource(R.string.privacy_row), onClick = { nav.go(Route.Privacy) })
+            }
         }
 
         Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {

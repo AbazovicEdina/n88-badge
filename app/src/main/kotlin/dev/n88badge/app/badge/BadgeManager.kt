@@ -82,6 +82,8 @@ class BadgeManager(
 
     /** First connection: finds the nearest badge on its pairing screen, remembers it and reads its state. */
     suspend fun pair(): BadgeSnapshot = exclusive {
+        // the search for any badge comes first and takes up to a minute: show it, or nothing seems to happen
+        _step.value = BadgeStep.Searching
         val address = scan(null, SEARCH_MS) ?: throw BadgeException(Problem.NOT_FOUND)
         settings.setBadgeAddress(address)
         log("paired with a badge")

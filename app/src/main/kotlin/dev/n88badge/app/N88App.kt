@@ -22,7 +22,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /** Everything the screens share. Created once per process. */
@@ -48,6 +50,25 @@ class AppContainer(context: Context) {
     /** Problems of badge actions started from the badge screen, shown as a short message. */
     val problems: SharedFlow<Problem> = _problems
     private var badgeJob: Job? = null
+
+    private val _paired = MutableStateFlow<Paired?>(null)
+    /** How the last pairing ended, until the screen that shows it lets go. */
+    val paired: StateFlow<Paired?> = _paired
+
+    /** Looks for a badge and remembers it. [welcome]: started on the first start, whose screen stays for the result. */
+    fun pairBadge(welcome: Boolean = false) = badgeAction {
+        _paired.value = null
+        try {
+            badge.pair()
+            _paired.value = Paired(found = true, welcome = welcome)
+        } catch (e: BadgeException) {
+            if (e.problem != Problem.NOT_FOUND) throw e
+            debugLog.log("no badge found for pairing")
+            _paired.value = Paired(found = false, welcome = welcome)
+        }
+    }
+
+    fun clearPaired() { _paired.value = null }
 
     /** Runs one badge action (pair, refresh, delete) in the background; one at a time. */
     fun badgeAction(block: suspend () -> Unit) {
@@ -83,6 +104,9 @@ class AppContainer(context: Context) {
         uploads.cancel()
     }
 }
+
+/** The end of a pairing: [found] a badge or not. */
+data class Paired(val found: Boolean, val welcome: Boolean)
 
 class N88App : Application() {
     val container by lazy { AppContainer(this) }

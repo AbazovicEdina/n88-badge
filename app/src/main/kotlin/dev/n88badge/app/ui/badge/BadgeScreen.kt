@@ -54,6 +54,7 @@ import dev.n88badge.app.ui.SectionTitle
 import dev.n88badge.app.ui.SpaceBar
 import dev.n88badge.app.ui.formatSize
 import dev.n88badge.app.ui.theme.N88
+import dev.n88badge.app.ui.welcome.PairOutcomeDialog
 import kotlinx.coroutines.launch
 
 @Composable
@@ -73,7 +74,8 @@ fun BadgeScreen() {
         app.problems.collect { snackbar.showSnackbar(resources.getString(problemRes(it))) }
     }
     val denied = { app.scope.launch { snackbar.showSnackbar(resources.getString(R.string.permission_needed)) }; Unit }
-    val pair = rememberBadgeAccess(denied) { app.badgeAction { app.badge.pair() } }
+    val pair = rememberBadgeAccess(denied) { app.pairBadge() }
+    val paired by app.paired.collectAsStateWithLifecycle()
     val refresh = rememberBadgeAccess(denied) { app.badgeAction { app.badge.refresh() } }
     var deleteName by remember { mutableStateOf("") }
     val delete = rememberBadgeAccess(denied) { val n = deleteName; app.badgeAction { app.badge.delete(n) } }
@@ -139,6 +141,9 @@ fun BadgeScreen() {
         }
     }
 
+    paired?.takeIf { !it.welcome && !busy }?.let { p ->
+        PairOutcomeDialog(p.found, badgeName ?: stringResource(R.string.badge_default_name), onRetry = { app.clearPaired(); pair() }, onClose = { app.clearPaired() })
+    }
     confirmDelete?.let { name ->
         PaperDialog(
             onDismissRequest = { confirmDelete = null }, title = stringResource(R.string.delete_clip_title),

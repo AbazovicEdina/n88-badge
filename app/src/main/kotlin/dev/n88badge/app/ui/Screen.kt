@@ -4,6 +4,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -61,7 +62,8 @@ val LocalBottomArea = staticCompositionLocalOf { BottomArea() }
 
 /**
  * The frame of every screen: a header, content that scrolls, and a fixed area at the bottom for the main
- * buttons. [dimmed] darkens everything below the header while a menu is open.
+ * buttons. [dimmed] darkens everything below the header while a menu is open. [centered]: short content
+ * sits in the middle of the free space (and still scrolls when it does not fit).
  */
 @Composable
 fun PaperScreen(
@@ -71,15 +73,17 @@ fun PaperScreen(
     scroll: ScrollState = rememberScrollState(),
     onViewport: ((Rect) -> Unit)? = null,
     dimmed: Boolean = false,
+    centered: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) = ScreenFrame(modifier, top, bottom, dimmed) {
-    Box(Modifier.fillMaxSize().scrollThumb { scroll.progress() }) {
+    BoxWithConstraints(Modifier.fillMaxSize().scrollThumb { scroll.progress() }) {
         Column(
             Modifier.fillMaxSize()
                 .then(if (onViewport != null) Modifier.onGloballyPositioned { onViewport(it.boundsInRoot()) } else Modifier)
                 .verticalScroll(scroll)
+                .then(if (centered) Modifier.heightIn(min = maxHeight) else Modifier)
                 .padding(horizontal = Space.edge).padding(top = if (top == null) Space.top else 4.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(Space.item),
+            verticalArrangement = if (centered) Arrangement.spacedBy(Space.item, Alignment.CenterVertically) else Arrangement.spacedBy(Space.item),
             content = content,
         )
     }

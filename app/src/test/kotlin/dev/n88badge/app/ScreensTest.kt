@@ -63,6 +63,7 @@ import dev.n88badge.app.gift.GiftPart
 import dev.n88badge.app.ui.AppIcons
 import dev.n88badge.app.ui.NotePanel
 import dev.n88badge.app.ui.PaperCard
+import dev.n88badge.app.ui.PaperScreen
 import dev.n88badge.app.ui.PrimaryButton
 import dev.n88badge.app.ui.Segmented
 import dev.n88badge.app.ui.SpaceBar
@@ -71,6 +72,8 @@ import dev.n88badge.app.ui.editor.FillRow
 import dev.n88badge.app.ui.playlists.PlaylistTicket
 import dev.n88badge.app.ui.theme.N88Theme
 import dev.n88badge.app.ui.upload.UploadContent
+import dev.n88badge.app.ui.welcome.PairOutcome
+import dev.n88badge.app.ui.welcome.PairOutcomeDialog
 import dev.n88badge.media.Crop
 import dev.n88badge.protocol.BrowseEntry
 import java.io.File
@@ -178,11 +181,59 @@ class WelcomeScreensTest : ScreenPictures(firstNumber = 160) {
             RuntimeEnvironment.setFontScale(fontScale)
             compose.activityRule.scenario.recreate()
             settle { compose.onAllNodesWithText("Hallo!").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Badge verbinden").assertIsDisplayed()
+            compose.onNodeWithText("Weiter").assertIsDisplayed()
             capture("welcome-$size-x$fontScale-${theme.name.lowercase()}")
         }
+        // the three cards on how the badge works, the last one also narrow with large text
+        runBlocking { app.settings.setTheme(ThemeMode.LIGHT) }
+        RuntimeEnvironment.setQualifiers("w360dp-h780dp-xhdpi")
+        RuntimeEnvironment.setFontScale(1f)
+        compose.activityRule.scenario.recreate()
+        settle { compose.onAllNodesWithText("Hallo!").fetchSemanticsNodes().isNotEmpty() }
+        for (card in 1..3) {
+            compose.onNodeWithText("Weiter").performClick(); settle()
+            capture("welcome-card-$card")
+        }
+        compose.onNodeWithText("Badge verbinden").assertIsDisplayed()
+        RuntimeEnvironment.setQualifiers("w320dp-h640dp-xhdpi")
+        RuntimeEnvironment.setFontScale(1.3f)
+        compose.activityRule.scenario.recreate()
+        settle { compose.onAllNodesWithText("Dann warten").fetchSemanticsNodes().isNotEmpty() }
+        capture("welcome-card-3-narrow")
+        RuntimeEnvironment.setQualifiers("w360dp-h780dp-xhdpi")
+        RuntimeEnvironment.setFontScale(1f)
+        compose.activityRule.scenario.recreate()
+        settle { compose.onAllNodesWithText("Dann warten").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Später").performClick(); settle()
         open("N88"); capture("welcome-badge-page")
+    }
+}
+
+/** The end of a pairing, on the first start and as the dialog of the badge pages. */
+class PairScreensTest : ScreenPictures(firstNumber = 190) {
+    @Test
+    fun screens() {
+        settle { compose.onAllNodesWithText("Hallo!").fetchSemanticsNodes().isNotEmpty() }
+        for (found in listOf(true, false)) {
+            compose.runOnUiThread {
+                compose.activity.setContent {
+                    N88Theme(false) {
+                        Surface(Modifier.fillMaxSize()) {
+                            PaperScreen(bottom = { PrimaryButton(if (found) "Los geht’s" else "Nochmal", onClick = {}) }, centered = true) { PairOutcome(found, "N88") }
+                        }
+                    }
+                }
+            }
+            settle()
+            capture("pair-${if (found) "done" else "missing"}")
+            compose.runOnUiThread {
+                compose.activity.setContent {
+                    N88Theme(false) { Surface(Modifier.fillMaxSize()) { PairOutcomeDialog(found, "N88", {}, {}) } }
+                }
+            }
+            settle()
+            capture("pair-${if (found) "done" else "missing"}-dialog")
+        }
     }
 }
 
@@ -586,6 +637,7 @@ abstract class ScreenPictures(firstNumber: Int = 0) {
             capture("$m-settings")
             scrollDown(); capture("$m-settings-down")
             open("N88"); capture("$m-badge-settings"); back()
+            open("So funktioniert das Badge"); capture("$m-intro"); scrollDown(); capture("$m-intro-down"); back()
             open("Datenschutz"); capture("$m-privacy"); scrollDown(); capture("$m-privacy-down"); back()
             open("Washi-Tape"); open("Punkte")
             compose.onNode(hasContentDescription("Rosé")).performClick(); settle()

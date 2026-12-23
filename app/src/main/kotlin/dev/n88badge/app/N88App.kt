@@ -14,6 +14,7 @@ import dev.n88badge.app.data.AppDatabase
 import dev.n88badge.app.data.Playlist
 import dev.n88badge.app.data.PlaylistRepository
 import dev.n88badge.app.data.Settings
+import dev.n88badge.app.gift.Gifts
 import dev.n88badge.app.ui.Thumbnails
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +39,7 @@ class AppContainer(context: Context) {
     private val renderer = ClipRenderer(context)
     val uploads = Uploads(scope, playlists, renderer, badge, debugLog::log)
     val previews = PreviewClips(context, renderer)
+    val gifts = Gifts(appContext, playlists, renderer, settings, scope, debugLog::log)
 
     /** Asked for notifications in this run already; Android itself limits how often it shows the dialog. */
     val notificationsAsked = java.util.concurrent.atomic.AtomicBoolean(false)

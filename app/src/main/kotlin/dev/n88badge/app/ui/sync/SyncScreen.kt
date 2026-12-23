@@ -83,7 +83,7 @@ import kotlinx.coroutines.launch
  * connection: first the deletions, then the new clips.
  */
 @Composable
-fun SyncScreen() {
+fun SyncScreen(add: Set<Long> = emptySet()) {
     val app = LocalContext.current.container
     val resources = LocalResources.current
     val nav = LocalNavigator.current
@@ -102,7 +102,7 @@ fun SyncScreen() {
     var chosen by remember { mutableStateOf<Set<Long>?>(null) }
     var kept by remember { mutableStateOf<Set<String>?>(null) }
     var confirming by remember { mutableStateOf(false) }
-    val wanted = chosen ?: SyncPlan.onBadgeNow(list)
+    val wanted = chosen ?: (SyncPlan.onBadgeNow(list) + add.filter { id -> list.any { it.id == id && it.hasContent } })
     val files = badge?.files.orEmpty()
     val others = files.filter { it !in clips }
     val keep = kept ?: others.toSet()
@@ -162,11 +162,11 @@ fun SyncScreen() {
                 val on = p.id in wanted
                 val (text, changes) = statusOf(p, on)
                 CheckRow(
-                    p.name, text, changes, checked = on, enabled = p.items.isNotEmpty() || on,
-                    size = if (p.keepsClip) p.entity.clipBytes else p.takeIf { it.items.isNotEmpty() }?.estimatedBytes,
+                    p.name, text, changes, checked = on, enabled = p.hasContent || on,
+                    size = if (p.keepsClip) p.entity.clipBytes else p.takeIf { it.hasContent }?.estimatedBytes,
                     cover = { PlaylistCover(p, 48.dp) },
                 ) { chosen = if (it) wanted + p.id else wanted - p.id }
-                if (on && p.onBadge == OnBadge.CHANGED && p.items.isNotEmpty()) {
+                if (on && p.onBadge == OnBadge.CHANGED && p.hasContent) {
                     Box(Modifier.padding(start = ROW_COVER_START, bottom = 12.dp)) {
                         Segmented(listOf(stringResource(R.string.sync_new), stringResource(R.string.sync_old)), if (p.keepsClip) 1 else 0) { v ->
                             app.scope.launch { app.playlists.keepClip(p, keep = v == 1) }
@@ -226,7 +226,7 @@ private fun summary(plan: SyncPlan): String = listOfNotNull(
 /** What the check mark means for this playlist, and whether that changes something on the badge. */
 @Composable
 private fun statusOf(p: Playlist, on: Boolean): Pair<String, Boolean> = when {
-    p.items.isEmpty() && p.onBadge == OnBadge.NO -> stringResource(R.string.stub_empty) to false
+    !p.hasContent && p.onBadge == OnBadge.NO -> stringResource(R.string.stub_empty) to false
     !on && p.onBadge != OnBadge.NO -> stringResource(R.string.sync_delete) to true
     !on -> stringResource(R.string.sync_off) to false
     p.onBadge == OnBadge.NO -> stringResource(R.string.sync_add) to true

@@ -27,12 +27,42 @@
         android:theme="@style/Theme.N88">
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask">
+            <!-- singleTask: a gift opened in WhatsApp comes to the app's own window, not to a second copy inside
+                 WhatsApp. The open window gets it through onNewIntent. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Gifts: a file from another app (WhatsApp, mail …), opened with this app or shared to it.
+                 Most apps hand over such a file as "application/octet-stream". -->
+            <intent-filter android:label="@string/gift_open">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/vnd.n88badge.gift" />
+            </intent-filter>
+            <intent-filter android:label="@string/gift_open">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/vnd.n88badge.gift" />
+            </intent-filter>
         </activity>
+        <!-- Hands a packed gift to the app the user picks to send it; only that one file, only to read. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
         <service
             android:name=".badge.UploadService"
             android:exported="false"

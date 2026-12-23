@@ -4,9 +4,11 @@ import android.content.Context
 import android.graphics.ImageDecoder
 import android.media.MediaExtractor
 import androidx.core.net.toUri
+import dev.n88badge.app.data.GiftClips
 import dev.n88badge.app.data.MediaKind
 import dev.n88badge.app.data.Playlist
 import dev.n88badge.app.data.readGif
+import dev.n88badge.media.AviMjpegReader
 import dev.n88badge.media.AviMjpegWriter
 import dev.n88badge.media.GifFrames
 import dev.n88badge.media.PhotoFrames
@@ -26,9 +28,17 @@ class ClipRenderer(private val context: Context) {
 
     /** Writes the clip to [file]. [onProgress] gets the share that is done, 0 to 100. */
     suspend fun render(playlist: Playlist, file: File = uploadFile(playlist), onProgress: (Int) -> Unit): Result = withContext(Dispatchers.Default) {
-        require(playlist.items.isNotEmpty()) { "empty playlist" }
         file.parentFile?.mkdirs()
+        if (playlist.isGift) return@withContext giftClip(playlist, file)
+        require(playlist.items.isNotEmpty()) { "empty playlist" }
         if (!playlist.hasVideos) renderPhotos(playlist, file, onProgress) else renderMixed(playlist, file, onProgress)
+    }
+
+    /** A gift brings its finished clip; it was checked when it arrived. */
+    private fun giftClip(playlist: Playlist, file: File): Result {
+        GiftClips(context).file(playlist.id).copyTo(file, overwrite = true)
+        val reader = AviMjpegReader(file)
+        return Result(file, reader.frameCount, file.length(), reader.largestFrame)
     }
 
     private fun uploadFile(playlist: Playlist) = File(File(context.cacheDir, "clips"), "playlist_${playlist.id}.avi")

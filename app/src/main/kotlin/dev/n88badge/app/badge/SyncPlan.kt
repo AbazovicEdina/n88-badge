@@ -44,7 +44,7 @@ data class SyncPlan(
          */
         fun of(playlists: List<Playlist>, wanted: Set<Long>, badgeFiles: List<String>, keep: Set<String>): SyncPlan {
             val own = playlists.mapNotNull { it.entity.badgeFileName }.toSet()
-            val send = playlists.filter { it.id in wanted && it.items.isNotEmpty() && it.onBadge != OnBadge.CURRENT && !it.keepsClip }
+            val send = playlists.filter { it.id in wanted && it.hasContent && it.onBadge != OnBadge.CURRENT && !it.keepsClip }
             val unchecked = playlists.filter { it.id !in wanted && it.entity.badgeFileName != null }
             val others = badgeFiles.filter { it !in own && it !in keep }
             // a changed playlist replaces its older clip, so that space comes back as well

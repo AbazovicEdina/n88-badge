@@ -6,6 +6,7 @@
     <string name="done">Fertig</string>
     <string name="cancel">Abbrechen</string>
     <string name="back">Zurück</string>
+    <string name="close">Schließen</string>
     <string name="settings">Einstellungen</string>
     <string name="more">Mehr</string>
 
@@ -100,9 +101,9 @@
     <string name="badge_used">Playlists: %1$s</string>
     <string name="badge_on_it">Auf dem Badge</string>
     <string name="badge_empty">Keine Clips.</string>
-    <string name="badge_from_app">Aus der App</string>
+    <string name="badge_from_app">Von diesem Handy</string>
     <string name="badge_from_before">Clip von früher</string>
-    <string name="badge_from_before_short">Nicht aus der App</string>
+    <string name="badge_from_before_short">Nicht von diesem Handy</string>
     <string name="badge_clip_from">Clip vom %1$s</string>
     <string name="badge_language">Sprache am Badge</string>
     <string name="badge_language_hint">Nur für die Menüs am Badge. Gilt ab der nächsten Verbindung.</string>
@@ -156,6 +157,7 @@
     <string name="privacy_way">Vom Handy aufs Badge.\nSonst nirgendwohin.</string>
     <string name="privacy_sees">Was die App sieht</string>
     <string name="privacy_sees_body">Nur Fotos und Videos, die du auswählst. Aufs Badge gehen nur die fertigen Clips.</string>
+    <string name="privacy_gifts">Geschenke gehen nur dorthin, wohin du sie selbst schickst, mit einer App deiner Wahl. Die N88-App selbst hat kein Internet.</string>
     <string name="privacy_none">Was es hier nicht gibt</string>
     <string name="privacy_no_internet">Internet</string>
     <string name="privacy_no_account">Konto</string>
@@ -306,7 +308,7 @@
     <string name="sync_delete">Wird gelöscht</string>
     <string name="sync_deleted">Gelöscht</string>
     <string name="sync_others">Andere Clips</string>
-    <string name="sync_other_hint">nicht aus der App</string>
+    <string name="sync_other_hint">nicht von diesem Handy</string>
     <string name="sync_apply">Badge aktualisieren</string>
     <string name="sync_nothing">Nichts zu ändern</string>
     <plurals name="sync_added">
@@ -321,10 +323,10 @@
         <item quantity="one">%1$d wird gelöscht</item>
         <item quantity="other">%1$d werden gelöscht</item>
     </plurals>
-    <string name="sync_confirm_title">Clips anderer Apps löschen?</string>
+    <string name="sync_confirm_title">Clips vom Badge löschen?</string>
     <plurals name="sync_confirm_body">
-        <item quantity="one">%1$d Clip, der nicht aus der App stammt, wird vom Badge gelöscht. Die App kann ihn nicht zurückholen.</item>
-        <item quantity="other">%1$d Clips, die nicht aus der App stammen, werden vom Badge gelöscht. Die App kann sie nicht zurückholen.</item>
+        <item quantity="one">%1$d Clip kam nicht von diesem Handy. Vielleicht hat ihn jemand für dich draufgeladen. Die App kann ihn nicht zurückholen.</item>
+        <item quantity="other">%1$d Clips kamen nicht von diesem Handy. Vielleicht hat sie jemand für dich draufgeladen. Die App kann sie nicht zurückholen.</item>
     </plurals>
     <string name="sync_confirm_yes">Löschen</string>
     <string name="space_after">Danach %1$s frei</string>
@@ -358,4 +360,48 @@
     <string name="playlist_deleted">„%1$s“ gelöscht</string>
     <string name="duplicate">Kopie anlegen</string>
     <string name="copy_name">%1$s (Kopie)</string>
+
+    <!-- gifts: playlists as a file, sent with another app -->
+    <string name="gifts_section">Geschenke</string>
+    <string name="gifts_folder">Geschenke</string>
+    <string name="gift_open">Geschenk öffnen</string>
+    <string name="gift_open_row">Eine Geschenk-Datei auswählen</string>
+    <string name="gifts_send">Geschenke verschicken</string>
+    <string name="gifts_send_row">Playlists als Datei teilen, z.&#160;B. per WhatsApp</string>
+    <string name="gift_send_one">Als Geschenk verschicken</string>
+    <string name="gift_pack_row">Playlists auswählen und verschicken</string>
+    <string name="gift_pack_title">Geschenk packen</string>
+    <string name="gift_pack_hint">Was auf deinem Badge ist, ist schon angehakt.</string>
+    <string name="gift_pack_empty">Noch keine Playlist mit Fotos oder Videos.</string>
+    <string name="gift_card">Karte</string>
+    <string name="gift_from_label">Von</string>
+    <string name="gift_note_label">Nachricht</string>
+    <string name="gift_card_hint">Beides ist freiwillig.</string>
+    <plurals name="gift_send">
+        <item quantity="one">%1$d Playlist verschicken</item>
+        <item quantity="other">%1$d Playlists verschicken</item>
+    </plurals>
+    <string name="gift_send_how">Du wählst gleich, womit: WhatsApp, Mail …</string>
+    <string name="gift_packing" tools:ignore="PluralsCandidate">Wird eingepackt … %1$d von %2$d</string>
+    <string name="gift_pack_failed">Einpacken hat nicht geklappt. Sind alle Fotos und Videos noch da?</string>
+    <string name="gift_share_title">Geschenk verschicken</string>
+    <string name="gift_file">Geschenk</string>
+    <string name="gift_file_from">Geschenk von %1$s</string>
+    <string name="gift_for_you">Ein Geschenk für dich</string>
+    <string name="gift_from">von %1$s</string>
+    <string name="gift_opening">Geschenk wird geöffnet …</string>
+    <string name="gift_failed">Das ist kein N88-Geschenk.</string>
+    <string name="gift_failed_hint">Vielleicht ist die Datei nicht ganz angekommen. Lass sie dir nochmal schicken.</string>
+    <string name="gift_newer">Dieses Geschenk braucht eine neuere Version der App.</string>
+    <string name="gift_again">Dieses Geschenk ist schon in der App.</string>
+    <string name="gift_to_badge">Aufs Badge laden</string>
+    <string name="gift_later">Erst mal in die App</string>
+    <string name="gift_surprise_hint">Was drin ist, siehst du auf dem Badge.</string>
+    <string name="gift_wrapped_name">Überraschung %1$d</string>
+    <string name="gift_name_fallback">Geschenk %1$d</string>
+    <string name="gift_wrapped">eingepackt</string>
+    <string name="gift_label">Geschenk</string>
+    <string name="gift_clip">fertiger Clip</string>
+    <string name="gift_unwrap">Auspacken</string>
+    <string name="gift_unwrap_hint">Oder auspacken, dann siehst du es schon hier.</string>
 </resources>

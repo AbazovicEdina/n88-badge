@@ -8,6 +8,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Gifts: playlists packed as one file (`.n88`) with an optional card ("Von", "Nachricht"), sent with any app the
+  user picks through Android's share sheet. The file holds the finished clips as the badge plays them, not the
+  original photos. Sending is a switch in the settings and starts off; receiving always works, by opening the
+  file from a messenger or under "Einstellungen › Geschenk öffnen".
+- A received gift stays wrapped ("Überraschung 1" with a gift box) until it is on the badge or unwrapped in the
+  app, lands in the folder "Geschenke", and opening the same file again adds nothing.
+- Database version 9 for gifts; playlists from earlier versions stay as they are.
+
+### Changed
+
+- Clips on the badge that came from another phone are now called "nicht von diesem Handy" instead of
+  "nicht aus der App", and the question before deleting them says that someone may have put them there for you.
+
+### Fixed
+
+- A gift opened from WhatsApp started a second copy of the app inside WhatsApp; it now opens in the app itself.
+
+### Security
+
+- Every clip in a gift is checked frame by frame and rebuilt by the app before it is kept, so only frames the
+  badge is known to play, in the app's own file layout, can reach the badge. Size, count and text limits apply,
+  and names inside the file are never used as paths. The clip reader now checks every offset against the file.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

@@ -17,6 +17,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,8 @@ import dev.n88badge.app.ui.settings.BadgeSettingsScreen
 import dev.n88badge.app.ui.settings.PrivacyScreen
 import dev.n88badge.app.ui.settings.SettingsScreen
 import dev.n88badge.app.ui.settings.TapeSettingsScreen
+import dev.n88badge.app.ui.gift.GiftOpenScreen
+import dev.n88badge.app.ui.gift.GiftPackScreen
 import dev.n88badge.app.ui.sync.SyncScreen
 import dev.n88badge.app.ui.upload.UploadScreen
 import dev.n88badge.app.ui.video.VideoEditorScreen
@@ -68,6 +71,12 @@ sealed interface Route {
     data class Cover(val playlistId: Long, val uri: String) : Route
     data class BadgePicture(val uri: String) : Route
     data object Sync : Route
+    /** The sync page with the playlists [add] checked as well, e.g. the ones of a gift that just came. */
+    data class SyncWith(val add: List<Long>) : Route
+    /** A gift that another app handed over (see [dev.n88badge.app.gift.Gifts.receive]). */
+    data object Gift : Route
+    /** Packing a gift; [playlistId] is checked at the start instead of what is on the badge. */
+    data class GiftPack(val playlistId: Long? = null) : Route
     data object BadgeSettings : Route
     data object TapeSettings : Route
     data object Privacy : Route
@@ -86,6 +95,10 @@ sealed interface Route {
         is Cover -> "playlist:$playlistId"
         is BadgePicture -> "badge-settings"
         Sync -> "sync"
+        is SyncWith -> "sync:" + add.joinToString(",")
+        // when the app was closed meanwhile, the gift screen goes back to the list, where the gift is
+        Gift -> "gift"
+        is GiftPack -> "gift-pack:" + (playlistId ?: "")
         BadgeSettings -> "badge-settings"
         TapeSettings -> "tape-settings"
         Privacy -> "privacy"
@@ -96,6 +109,7 @@ sealed interface Route {
             s == "badge" -> Badge
             s == "settings" -> Settings
             s == "sync" -> Sync
+            s == "gift" -> Gift
             s == "badge-settings" -> BadgeSettings
             s == "tape-settings" -> TapeSettings
             s == "privacy" -> Privacy
@@ -104,6 +118,8 @@ sealed interface Route {
             s.startsWith("photo:") -> Photo(s.substringAfter(':').toLong())
             s.startsWith("video:") -> Video(s.substringAfter(':').toLong())
             s.startsWith("upload:") -> Upload(s.substringAfter(':').toLong())
+            s.startsWith("sync:") -> SyncWith(s.substringAfter(':').split(',').mapNotNull { it.toLongOrNull() })
+            s.startsWith("gift-pack:") -> GiftPack(s.substringAfter(':').toLongOrNull())
             else -> Playlists
         }
     }
@@ -132,7 +148,7 @@ val LocalNavigator = staticCompositionLocalOf<Navigator> { error("no navigator")
 val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("no snackbar host") }
 
 @Composable
-fun AppRoot() {
+fun AppRoot(giftsArrived: Int = 0) {
     val stack = rememberSaveable(
         saver = listSaver<SnapshotStateList<Route>, String>({ it.map(Route::encode) }, { mutableStateListOf(*it.map(Route::decode).toTypedArray()) }),
     ) { mutableStateListOf<Route>(Route.Playlists) }
@@ -146,12 +162,14 @@ fun AppRoot() {
     val address by app.settings.badgeAddress.collectAsStateWithLifecycle("")
     val tape by app.settings.tape.collectAsStateWithLifecycle(Tape.PLAIN)
     val tapeColor by app.settings.tapeColor.collectAsStateWithLifecycle(TapeColor.SAGE.ordinal)
+    // a gift from another app is shown right away, over whatever was open
+    LaunchedEffect(giftsArrived) { if (giftsArrived > 0 && nav.current != Route.Gift) nav.go(Route.Gift) }
     CompositionLocalProvider(
         LocalNavigator provides nav, LocalSnackbar provides snackbar, LocalBottomArea provides bottom, LocalTape provides TapeStyle(tape, tapeColor),
     ) {
         Surface(Modifier.fillMaxSize()) {
             // first start: welcome until a badge is paired or the user skips it
-            val welcome = welcomeDone == false && address == null
+            val welcome = welcomeDone == false && address == null && nav.current != Route.Gift
             // system bars, cutout and keyboard are kept clear here, once for every screen; only the
             // picture of the welcome screen reaches up behind the status bar
             val free = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
@@ -185,6 +203,9 @@ private fun Screen(route: Route) = when (route) {
     is Route.Cover -> CoverScreen(route.playlistId, route.uri)
     is Route.BadgePicture -> BadgePictureScreen(route.uri)
     Route.Sync -> SyncScreen()
+    is Route.SyncWith -> SyncScreen(route.add.toSet())
+    Route.Gift -> GiftOpenScreen()
+    is Route.GiftPack -> GiftPackScreen(route.playlistId)
     Route.BadgeSettings -> BadgeSettingsScreen()
     Route.TapeSettings -> TapeSettingsScreen()
     Route.Privacy -> PrivacyScreen()

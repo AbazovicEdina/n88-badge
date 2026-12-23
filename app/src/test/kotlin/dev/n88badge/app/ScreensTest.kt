@@ -1,5 +1,6 @@
 package dev.n88badge.app
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -57,6 +58,8 @@ import dev.n88badge.app.data.MediaKind
 import dev.n88badge.app.data.Tape
 import dev.n88badge.app.data.TapeColor
 import dev.n88badge.app.data.ThemeMode
+import dev.n88badge.app.gift.GiftFile
+import dev.n88badge.app.gift.GiftPart
 import dev.n88badge.app.ui.AppIcons
 import dev.n88badge.app.ui.NotePanel
 import dev.n88badge.app.ui.PaperCard
@@ -75,6 +78,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -179,6 +183,78 @@ class WelcomeScreensTest : ScreenPictures(firstNumber = 160) {
         }
         compose.onNodeWithText("Später").performClick(); settle()
         open("N88"); capture("welcome-badge-page")
+    }
+}
+
+/** A gift as it comes from another app: opened, on the list while wrapped, unwrapped; and packing one. */
+class GiftScreensTest : ScreenPictures(firstNumber = 200) {
+    private val context get() = ApplicationProvider.getApplicationContext<N88App>()
+
+    /** Hands [file] to the app as a messenger does when it is tapped. */
+    private fun arrive(file: File) {
+        compose.runOnUiThread { compose.activity.onNewIntent(Intent(Intent.ACTION_VIEW, Uri.fromFile(file))) }
+    }
+
+    private fun giftFile(): File {
+        val clips = listOf("ref_1per5s.avi", "ref_24fps.avi").map { File("../core/media/src/test/resources/$it") }
+        val parts = listOf(GiftPart("Winterlichter", clips[0], 15_000), GiftPart("Schneeflocken", clips[1], 2_000), GiftPart("Neujahr", clips[0], 15_000))
+        return File(context.cacheDir, "Geschenk von Mina.n88").also { f ->
+            f.outputStream().use { GiftFile.write(it, "6d1c8a52-3e7b-4f0a-9b2d-1c4e5f6a7b8c", "Mina", "Frohe Weihnachten! ♡", parts) }
+        }
+    }
+
+    @Test
+    fun screens() {
+        seed()
+        settle { compose.onAllNodesWithText("Sommer am See").fetchSemanticsNodes().isNotEmpty() }
+        val gift = giftFile()
+        arrive(gift)
+        settle { compose.onAllNodesWithText("Ein Geschenk für dich").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-open")
+        compose.onNodeWithText("Aufs Badge laden").performClick(); settle()
+        capture("gift-sync")
+        compose.onAllNodesWithText("Überraschung 1").fetchSemanticsNodes().single()
+        back()
+
+        // gifts are the newest playlists, so they are on top; their folder may sit behind "Mehr" on a narrow phone
+        settle { compose.onAllNodesWithText("Überraschung 1").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-list")
+        open("Überraschung 2"); capture("gift-wrapped")
+        compose.onNodeWithText("Auspacken").performClick(); settle()
+        settle { compose.onAllNodesWithText("Schneeflocken").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-unwrapped")
+        back()
+        capture("gift-list-unwrapped")
+
+        // the same file once more adds nothing
+        arrive(gift)
+        settle { compose.onAllNodesWithText("Dieses Geschenk ist schon in der App.").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-again")
+        compose.onNodeWithText("Erst mal in die App").performClick(); settle()
+        assertEquals(3, runBlocking { app.playlists.playlists.first().count { it.isGift } })
+
+        // something that is not a gift
+        arrive(File(context.cacheDir, "Foto.n88").apply { writeBytes(ByteArray(2_000) { it.toByte() }) })
+        settle { compose.onAllNodesWithText("Das ist kein N88-Geschenk.").fetchSemanticsNodes().isNotEmpty() }
+        capture("gift-failed")
+        compose.onNodeWithText("Zurück").performClick(); settle()
+
+        // sending is off until it is turned on in the settings
+        tap("Einstellungen")
+        compose.onNodeWithText("Geschenk packen").assertDoesNotExist()
+        compose.onNodeWithText("Geschenke verschicken").performScrollTo().performClick(); settle()
+        scrollDown(); capture("gift-settings")
+        open("Geschenk packen"); capture("gift-pack")
+        scrollDown(); capture("gift-pack-down")
+        back(); back()
+
+        // and from one playlist's menu, with only that one checked
+        bringIntoView("Geburtstag"); open("Geburtstag")
+        compose.onNode(hasContentDescription("Mehr")).performClick(); settle()
+        capture("gift-menu")
+        compose.onNodeWithText("Als Geschenk verschicken").performClick(); settle()
+        capture("gift-pack-one")
+        compose.onNodeWithText("1 Playlist verschicken").assertExists()
     }
 }
 

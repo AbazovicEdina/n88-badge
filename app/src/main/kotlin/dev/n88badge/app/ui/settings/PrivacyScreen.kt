@@ -70,6 +70,7 @@ fun PrivacyScreen() {
 
         SectionTitle(stringResource(R.string.privacy_sees))
         Text(stringResource(R.string.privacy_sees_body), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.privacy_gifts), style = MaterialTheme.typography.bodyLarge)
 
         SectionTitle(stringResource(R.string.privacy_none))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

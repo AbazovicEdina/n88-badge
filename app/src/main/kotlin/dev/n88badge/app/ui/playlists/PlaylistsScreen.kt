@@ -66,6 +66,7 @@ import dev.n88badge.app.ui.folders.AllFoldersDialog
 import dev.n88badge.app.ui.folders.FolderChips
 import dev.n88badge.app.ui.folders.FolderDialog
 import dev.n88badge.app.ui.formatSize
+import dev.n88badge.app.ui.gift.giftLabel
 import dev.n88badge.app.ui.summaryLabel
 import dev.n88badge.app.ui.theme.N88
 import dev.n88badge.app.ui.theme.stubColor
@@ -109,7 +110,7 @@ fun PlaylistsScreen() {
     }
 
     val pick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) }
-    val canSend = playlists.orEmpty().any { it.items.isNotEmpty() }
+    val canSend = playlists.orEmpty().any { it.hasContent }
     val listState = rememberLazyListState()
     val list = playlists
     val known = folders
@@ -249,6 +250,10 @@ private fun BadgeFacts(state: BadgeState?) {
 
 @Composable
 internal fun PlaylistTicket(p: Playlist, onClick: () -> Unit) {
-    val meta = if (p.items.isEmpty()) stringResource(R.string.stub_empty) else summaryLabel(p)
+    val meta = when {
+        p.isGift -> giftLabel(p)
+        p.items.isEmpty() -> stringResource(R.string.stub_empty)
+        else -> summaryLabel(p)
+    }
     Ticket(stubColor(p.entity.color), title = p.name, meta = meta, status = p.onBadge, onClick = onClick) { size -> PlaylistCover(p, size) }
 }

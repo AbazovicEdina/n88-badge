@@ -114,4 +114,15 @@ class SyncPlanTest {
         val tooMuch = SyncPlan.of(listOf(fresh), wanted = setOf(3L), emptyList(), keep = emptySet())
         assertEquals(1f, tooMuch.share(1))
     }
+
+    @Test
+    fun `a gift has no photos but its own clip, and goes on the badge`() {
+        val gift = Playlist(PlaylistEntity(id = 9, name = "Überraschung 1", createdAt = 0, giftKey = "g/0", wrapped = true, giftBytes = 700_000), emptyList())
+        assertTrue(gift.hasContent)
+        assertEquals(700_000L, gift.estimatedBytes)
+        val plan = SyncPlan.of(all + gift, setOf(9L), files, keep = setOf("z.avi"))
+        assertEquals(listOf(9L), plan.send.map { it.id })
+        // an empty playlist still has nothing to send
+        assertTrue(SyncPlan.of(all, setOf(4L), files, keep = emptySet()).send.isEmpty())
+    }
 }

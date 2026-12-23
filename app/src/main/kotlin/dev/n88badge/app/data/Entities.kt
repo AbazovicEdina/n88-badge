@@ -47,6 +47,21 @@ data class PlaylistEntity(
     @ColumnInfo(defaultValue = "0") val color: Int = 0,
     /** The [FolderEntity] it belongs to; null = in no folder. */
     val folderId: Long? = null,
+    /**
+     * Set when the playlist came as a gift: the gift's id and the playlist's place in it. A gift holds a finished
+     * clip (see [dev.n88badge.app.gift.Gifts]) instead of photos and videos.
+     */
+    val giftKey: String? = null,
+    /** The gift's real name; [name] says "Überraschung 1" while it is [wrapped]. */
+    val giftName: String? = null,
+    /** Who sent the gift and their note, as they wrote them; both may be empty. */
+    val giftFrom: String? = null,
+    val giftNote: String? = null,
+    /** Name and picture stay hidden until the gift is on the badge or unwrapped in the app. */
+    @ColumnInfo(defaultValue = "0") val wrapped: Boolean = false,
+    /** Size and length of the gift's clip. */
+    val giftBytes: Long? = null,
+    val giftMs: Long? = null,
 )
 
 /**

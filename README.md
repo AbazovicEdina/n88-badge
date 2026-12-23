@@ -16,7 +16,8 @@ Was die App mit deinen Daten macht, steht kurz und auf Deutsch in [`PRIVACY.md`]
 
 An independent, local-first Android app for the **N88 smart e-badge**, a round 1.85″ display badge. It is an
 alternative to the vendor app. It renders a **playlist of your own photos, GIFs and videos** into one looping clip that
-the badge plays on its own, without the phone. The app's interface is in German.
+the badge plays on its own, without the phone. Playlists can also be sent to someone else as a gift file, through
+any messenger. The app's interface is in German.
 
 ## Principles
 
